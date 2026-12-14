@@ -23,7 +23,7 @@ const TRACK_COLORS = [
 ];
 
 export default function TracksPage() {
-  usePageTitle('Learning tracks', 'Three structured learning tracks — AI foundations, machine learning, and generative AI — with short lessons that build on each other.');
+  usePageTitle('Learn AI in your language', 'Explore free, structured AI learning tracks, practical lessons, and beginner-friendly explanations in 8 languages.');
   const navigate = useNavigate();
   const { lang, setLang } = useLanguageMultilingual();
   const tracks = useMemo(() => listTracks(lang), [lang]);

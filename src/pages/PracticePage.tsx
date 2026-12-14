@@ -61,7 +61,7 @@ export default function PracticePage() {
 
   if (started) {
     const question = questions[0];
-    const rawOptions = question?.options;
+    const rawOptions = question?.options?.en;
     const options = Array.isArray(rawOptions)
       ? rawOptions
       : ['A model memorizes every answer', 'A model learns patterns from examples', 'A model always knows facts', 'A model can replace all humans'];
@@ -96,7 +96,7 @@ export default function PracticePage() {
               // AI foundations
             </span>
             <h1 className="mt-4 text-2xl font-bold leading-[32px] tracking-[-0.015em] text-[#0B1020]">
-              {question?.question ?? 'What does machine learning learn from examples?'}
+              {question?.text?.en ?? 'What does machine learning learn from examples?'}
             </h1>
 
             <div className="mt-6 grid gap-3">
