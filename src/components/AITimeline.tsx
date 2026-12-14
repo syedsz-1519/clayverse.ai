@@ -70,7 +70,7 @@ const tooltipDefinitions: Record<string, { en: string; ur: string }> = {
   }
 };
 
-const getTooltipDefinition = (key: string, lang: 'en' | 'ur'): string => {
+const getTooltipDefinition = (key: string, lang: string): string => {
   const normalizedKey = key.trim();
   const entry = tooltipDefinitions[normalizedKey];
   if (!entry) return 'An important technical concept in modern artificial intelligence pathways.';
@@ -107,7 +107,7 @@ export default function AITimeline() {
   };
 
   // Parses text with custom markdown-like tooltip syntax: [tooltip:TermName]Displayed Text[/tooltip]
-  const parseTextWithTooltips = (text: string, currentLang: 'en' | 'ur') => {
+  const parseTextWithTooltips = (text: string, currentLang: string) => {
     const regex = /\[tooltip:([^\]]+)\]([^\[]+)\[\/tooltip\]/g;
     const parts = [];
     let lastIndex = 0;

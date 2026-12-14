@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 
 interface AnimatedClayProps {
-  isSpeaking: boolean;
+  isSpeaking?: boolean;
   mood?: 'happy' | 'thinking' | 'excited';
   gesture?: 'wave' | 'point' | 'think' | 'none';
+  size?: number;
+  autoPlay?: boolean;
 }
 
 // Phoneme to viseme mapping for realistic lip sync
@@ -23,7 +25,13 @@ const PHONEME_TO_VISEME: Record<string, number> = {
   ' ': 0, '.': 0, ',': 0, '?': 0, '!': 0,
 };
 
-export default function AnimatedClayMascot({ isSpeaking, mood = 'happy', gesture = 'none' }: AnimatedClayProps) {
+export default function AnimatedClayMascot({
+  isSpeaking = false,
+  mood = 'happy',
+  gesture = 'none',
+  size = 240,
+  autoPlay = true,
+}: AnimatedClayProps) {
   const [isBlinking, setIsBlinking] = useState(false);
   const [mouthOpen, setMouthOpen] = useState(0); // 0 to 1 for lip sync
   const [voicesLoaded, setVoicesLoaded] = useState(false);
@@ -49,13 +57,14 @@ export default function AnimatedClayMascot({ isSpeaking, mood = 'happy', gesture
 
   // Auto-blink logic
   useEffect(() => {
+    if (!autoPlay) return;
     const blinkInterval = setInterval(() => {
       setIsBlinking(true);
       setTimeout(() => setIsBlinking(false), 150);
     }, 3000 + Math.random() * 2000);
 
     return () => clearInterval(blinkInterval);
-  }, []);
+  }, [autoPlay]);
 
   // Advanced lip sync: map phonemes to mouth shapes
   useEffect(() => {
@@ -94,7 +103,10 @@ export default function AnimatedClayMascot({ isSpeaking, mood = 'happy', gesture
   };
 
   return (
-    <div className="relative w-64 h-64 flex items-center justify-center will-change-transform" style={{ transform: 'translateZ(0)' }}>
+    <div
+      className="relative flex h-64 w-64 items-center justify-center will-change-transform"
+      style={{ transform: `translateZ(0) scale(${Math.max(0.4, size / 256)})`, transformOrigin: 'center' }}
+    >
       {/* Main Body Container */}
       <motion.div
         animate={{ 

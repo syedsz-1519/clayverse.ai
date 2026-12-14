@@ -1,18 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  CheckCircle2, 
-  ChevronUp, 
-  ChevronDown, 
-  Clock, 
-  Sparkles, 
-  Compass, 
-  BookOpen,
-  ArrowUp,
-  RotateCcw,
-  Layers,
-  Award
-} from 'lucide-react';
+import { ArrowUp, ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage';
 
 export interface GuideSectionMilestone {
@@ -40,10 +28,21 @@ export const GUIDE_MILESTONES: GuideSectionMilestone[] = [
     estMinutes: 1,
   },
   {
-    id: 'what-is-ai',
+    id: 'learning-tracks',
     num: 2,
-    titleEn: '2. What Actually is AI?',
-    titleHyd: '2. Asal mein AI Kya Hai?',
+    titleEn: '2. Choose Your Learning Path',
+    titleHyd: '2. Apna Sabaq Chunein',
+    shortEn: 'Learning Paths',
+    shortHyd: 'Sabaq Chunein',
+    descriptionEn: 'Pick a focused route through the guide based on what you want to learn.',
+    descriptionHyd: 'Apni dilchaspi ke mutabiq guide mein se ek asaan raasta chunein.',
+    estMinutes: 1,
+  },
+  {
+    id: 'what-is-ai',
+    num: 3,
+    titleEn: '3. What Actually is AI?',
+    titleHyd: '3. Asal mein AI Kya Hai?',
     shortEn: 'What is AI',
     shortHyd: 'AI Kya Hai',
     descriptionEn: 'Intuitive analogies, daily pocket AI examples, and historical milestones.',
@@ -51,10 +50,21 @@ export const GUIDE_MILESTONES: GuideSectionMilestone[] = [
     estMinutes: 2,
   },
   {
+    id: 'clay-explainer',
+    num: 4,
+    titleEn: '4. Meet Clay, Your AI Guide',
+    titleHyd: '4. Clay se Mulaqat',
+    shortEn: 'Meet Clay',
+    shortHyd: 'Clay se Mulaqat',
+    descriptionEn: 'How the friendly explainer bot turns a question into a guided walkthrough.',
+    descriptionHyd: 'Dostana explainer bot sawal ko step-by-step samajh mein kaise badalta hai.',
+    estMinutes: 1,
+  },
+  {
     id: 'family-tree',
-    num: 3,
-    titleEn: '3. The AI Family Tree & Deep Learning',
-    titleHyd: '3. AI Shijra aur Deep Learning',
+    num: 5,
+    titleEn: '5. The AI Family Tree & Deep Learning',
+    titleHyd: '5. AI Shijra aur Deep Learning',
     shortEn: 'Family Tree',
     shortHyd: 'AI Shijra',
     descriptionEn: 'Nesting dolls: AI vs Machine Learning vs Deep Learning vs Neural Nets.',
@@ -63,9 +73,9 @@ export const GUIDE_MILESTONES: GuideSectionMilestone[] = [
   },
   {
     id: 'generative-ai',
-    num: 4,
-    titleEn: '4. Generative AI & Large Language Models',
-    titleHyd: '4. Generative AI aur LLMs',
+    num: 6,
+    titleEn: '6. Generative AI & Large Language Models',
+    titleHyd: '6. Generative AI aur LLMs',
     shortEn: 'Generative AI',
     shortHyd: 'Generative AI',
     descriptionEn: 'How next-token predictors create text, art, audio, and code.',
@@ -74,9 +84,9 @@ export const GUIDE_MILESTONES: GuideSectionMilestone[] = [
   },
   {
     id: 'prompting-rag',
-    num: 5,
-    titleEn: '5. Prompt Engineering & RAG',
-    titleHyd: '5. Prompting aur RAG Nizaam',
+    num: 7,
+    titleEn: '7. Prompt Engineering & RAG',
+    titleHyd: '7. Prompting aur RAG Nizaam',
     shortEn: 'Prompting & RAG',
     shortHyd: 'Prompting & RAG',
     descriptionEn: 'Zero-shot, few-shot, chain-of-thought, and factual grounding.',
@@ -84,61 +94,22 @@ export const GUIDE_MILESTONES: GuideSectionMilestone[] = [
     estMinutes: 3,
   },
   {
-    id: 'ai-tools-directory',
-    num: 6,
-    titleEn: '6. Free AI Tools Directory',
-    titleHyd: '6. Muft AI Tools Fehrist',
-    shortEn: 'AI Toolbox',
-    shortHyd: 'AI Tools',
-    descriptionEn: 'Curated 100% free AI tools for students, writers, and developers.',
-    descriptionHyd: 'Talib-e-ilmon aur developers ke liye behtareen muft tools.',
-    estMinutes: 2,
-  },
-  {
     id: 'deeper',
-    num: 7,
-    titleEn: '7. 12 Core Concepts & 85+ Terms Roadmap',
-    titleHyd: '7. 12 Asasi Sabaq aur 85+ Istelahat',
-    shortEn: '12 Concepts',
-    shortHyd: '12 Sabaq',
-    descriptionEn: 'Deep-dive chapters, interactive quizzes, and term checklist.',
+    num: 8,
+    titleEn: '8. Core Concepts & Glossary Roadmap',
+    titleHyd: '8. Asasi Sabaq aur Istelahat',
+    shortEn: 'Concepts & Glossary',
+    shortHyd: 'Sabaq aur Istelahat',
+    descriptionEn: 'Deep-dive chapters, interactive quizzes, and a term checklist.',
     descriptionHyd: 'Har term ki asan wazahat, quiz aur completion checklist.',
     estMinutes: 4,
   },
-  {
-    id: 'flashcards',
-    num: 8,
-    titleEn: '8. Interactive AI Flashcards Deck',
-    titleHyd: '8. Interactive AI Flashcards',
-    shortEn: 'Flashcards',
-    shortHyd: 'Flashcards',
-    descriptionEn: 'Active recall flashcards with voice reading and audio cues.',
-    descriptionHyd: 'Yadasht mazboot karne ke liye audio flashcards.',
-    estMinutes: 2,
-  },
-  {
-    id: 'classroom-hub',
-    num: 9,
-    titleEn: '9. Google Classroom Educator Hub',
-    titleHyd: '9. Google Classroom Hub',
-    shortEn: 'Classroom Hub',
-    shortHyd: 'Classroom Hub',
-    descriptionEn: 'Publish curriculum, assignments, and announcements directly.',
-    descriptionHyd: 'Direct Google Classroom mein sabaq aur assignments share karein.',
-    estMinutes: 2,
-  },
-  {
-    id: 'ai-arena',
-    num: 10,
-    titleEn: '10. AI Arena & Knowledge Championship',
-    titleHyd: '10. AI Arena Muqabla',
-    shortEn: 'AI Arena',
-    shortHyd: 'Arena Quiz',
-    descriptionEn: 'Timed trivia battles, speed rounds, and global leaderboard.',
-    descriptionHyd: 'Quiz muqable, fast rounds aur ranking board.',
-    estMinutes: 3,
-  },
 ];
+
+const TOTAL_ESTIMATED_MINUTES = GUIDE_MILESTONES.reduce(
+  (total, milestone) => total + milestone.estMinutes,
+  0,
+);
 
 export default function ScrollProgressIndicator() {
   const { lang } = useLanguage();
@@ -147,7 +118,6 @@ export default function ScrollProgressIndicator() {
   const [isHovered, setIsHovered] = useState(false);
   const [showDetailCard, setShowDetailCard] = useState(false);
   const [hoveredMilestone, setHoveredMilestone] = useState<GuideSectionMilestone | null>(null);
-  const [totalEstimatedMinutes, setTotalEstimatedMinutes] = useState(24);
   const barRef = useRef<HTMLDivElement>(null);
 
   // Track scroll position across the full document
@@ -188,7 +158,7 @@ export default function ScrollProgressIndicator() {
   // Remaining reading time estimate
   const remainingMinutes = Math.max(
     1,
-    Math.round(totalEstimatedMinutes * (1 - scrollProgress / 100))
+    Math.round(TOTAL_ESTIMATED_MINUTES * (1 - scrollProgress / 100))
   );
 
   // Jump to specific section
@@ -311,7 +281,7 @@ export default function ScrollProgressIndicator() {
           >
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-brand-amber">
-                {lang === 'en' ? `Chapter 0${hoveredMilestone.num} of 10` : `Sabaq 0${hoveredMilestone.num} / 10`}
+                {lang === 'en' ? `Chapter 0${hoveredMilestone.num} of ${GUIDE_MILESTONES.length}` : `Sabaq 0${hoveredMilestone.num} / ${GUIDE_MILESTONES.length}`}
               </span>
               <span className="text-[9px] font-mono text-white/60 flex items-center gap-1">
                 <Clock className="w-2.5 h-2.5" />
@@ -356,7 +326,7 @@ export default function ScrollProgressIndicator() {
                     <span className="text-[9px] font-mono font-bold text-brand-slate uppercase block">
                       {isComplete 
                         ? (lang === 'en' ? "Completed 🎉" : "Mukammal 🎉")
-                        : (lang === 'en' ? `Chapter ${currentMilestone.num}/10` : `Sabaq ${currentMilestone.num}/10`)}
+                        : (lang === 'en' ? `Chapter ${currentMilestone.num}/${GUIDE_MILESTONES.length}` : `Sabaq ${currentMilestone.num}/${GUIDE_MILESTONES.length}`)}
                     </span>
                     <span className="font-bold text-brand-charcoal truncate max-w-[150px] sm:max-w-[200px] block">
                       {lang === 'en' ? currentMilestone.shortEn : currentMilestone.shortHyd}

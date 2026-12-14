@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type Language = 'en' | 'hi' | 'te' | 'mr' | 'ta' | 'ur' | 'roman_ur' | 'hinglish';
+export type Language = 'en' | 'hi' | 'te' | 'mr' | 'ta' | 'ur' | 'roman_ur' | 'hinglish' | 'hyd';
 
 interface LanguageContextType {
   lang: Language;
-  setLang: (lang: Language) => void;
+  setLang: (lang: Language | string) => void;
   t: (key: string, fallback?: string) => string;
   aiTerms: any[];
   getAITerm: (termId: string) => any;
@@ -23,6 +23,7 @@ const LANGUAGE_NAMES: Record<Language, string> = {
   ur: 'اردو',
   roman_ur: 'Roman Urdu',
   hinglish: 'Hinglish',
+  hyd: 'Hyderabadi Urdu',
 };
 
 const LANGUAGE_DIRECTIONS: Record<Language, 'ltr' | 'rtl'> = {
@@ -34,6 +35,7 @@ const LANGUAGE_DIRECTIONS: Record<Language, 'ltr' | 'rtl'> = {
   ur: 'rtl',
   roman_ur: 'ltr',
   hinglish: 'ltr',
+  hyd: 'ltr',
 };
 
 // ✅ FIX: Use ESM static imports instead of require() (CJS).
@@ -66,6 +68,7 @@ const dictionaries: Record<Language, Record<string, any>> = {
   ur: urCommon,
   roman_ur: romanUrCommon,
   hinglish: hinglishCommon,
+  hyd: hinglishCommon,
 };
 
 // AI Terms dictionaries
@@ -78,6 +81,7 @@ const aiTermsDictionaries: Record<Language, any> = {
   ur: urAiTerms,
   roman_ur: romanUrAiTerms,
   hinglish: hinglishAiTerms,
+  hyd: hinglishAiTerms,
 };
 
 function getNestedValue(obj: any, path: string): string | undefined {
@@ -105,12 +109,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return 'en';
   });
 
-  const setLang = (newLang: Language) => {
-    setLangState(newLang);
+  const setLang = (newLang: Language | string) => {
+    const normalized = (Object.keys(LANGUAGE_NAMES) as string[]).includes(newLang) ? newLang as Language : 'en';
+    setLangState(normalized);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('clayverse_lang', newLang);
-      document.documentElement.lang = newLang;
-      document.documentElement.dir = LANGUAGE_DIRECTIONS[newLang];
+      localStorage.setItem('clayverse_lang', normalized);
+      document.documentElement.lang = normalized;
+      document.documentElement.dir = LANGUAGE_DIRECTIONS[normalized];
     }
   };
 
@@ -134,7 +139,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       : lang === 'ta' ? 'ta'
       : lang === 'ur' ? 'ur'
       : lang === 'roman_ur' ? 'roman_ur'
-      : lang === 'hinglish' ? 'hinglish'
+      : lang === 'hinglish' || lang === 'hyd' ? 'hinglish'
       : 'en';
 
     return {
@@ -182,3 +187,13 @@ export function useLanguage() {
 }
 
 export const SUPPORTED_LANGUAGES: Language[] = ['en', 'hi', 'te', 'mr', 'ta', 'ur', 'roman_ur', 'hinglish'];
+
+/** Legacy code paths use `hyd` for Hyderabadi Urdu. Keep it as an alias for Urdu. */
+export const LANGUAGE_ALIASES: Record<string, Language> = {
+  hyd: 'ur',
+  hindi: 'hi',
+  urdu: 'ur',
+  telugu: 'te',
+  tamil: 'ta',
+  marathi: 'mr',
+};

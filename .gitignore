@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Generated audit/build reports (kept locally, not committed)
+audit.json
+audit-prod.json
+build-upgraded.txt
+build_output.txt
+*.tsbuildinfo

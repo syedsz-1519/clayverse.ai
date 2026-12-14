@@ -1,0 +1,324 @@
+import { useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  Clock3,
+  Languages,
+  List,
+} from 'lucide-react';
+import { useLanguageMultilingual } from '../hooks/useLanguageMultilingual';
+import { usePageTitle } from '../hooks/usePageTitle';
+import { LANGUAGE_LABELS } from '../lib/languages';
+import {
+  findArticleBySlug,
+  getArticleNeighbors,
+  getCourse,
+  getTrack,
+} from '../lib/content/loader';
+import { extractHeadings } from '../lib/content/markdown';
+import type { CourseView } from '../lib/content/types';
+import MarkdownBody from '../components/content/MarkdownBody';
+import { EmptyState } from '../components/ui/PageState';
+
+const DIFFICULTY_STYLES: Record<string, string> = {
+  Beginner: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  Intermediate: 'bg-amber-50 text-amber-700 ring-amber-200',
+  Advanced: 'bg-rose-50 text-rose-700 ring-rose-200',
+};
+
+function formatDate(value: string): string {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function CourseContents({
+  course,
+  currentSlug,
+  onNavigate,
+}: {
+  course: CourseView;
+  currentSlug: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <>
+      <Link
+        to={`/courses/${course.slug}`}
+        className="mt-2 block rounded-xl px-2 py-1.5 text-sm font-bold text-slate-900 hover:bg-slate-50"
+      >
+        {course.title}
+      </Link>
+
+      <div className="mt-2 space-y-4">
+        {course.chapters.map((chapter) => (
+          <div key={chapter.slug}>
+            <p className="px-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              {chapter.order}. {chapter.title}
+            </p>
+            <ul className="mt-1 space-y-0.5">
+              {chapter.articles.map((entry) => {
+                const isCurrent = entry.slug === currentSlug;
+                return (
+                  <li key={entry.slug}>
+                    <Link
+                      to={`/articles/${entry.slug}`}
+                      onClick={onNavigate}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={`block rounded-xl px-2 py-1.5 text-sm transition-colors ${
+                        isCurrent
+                          ? 'bg-teal-50 font-semibold text-teal-800'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      {entry.title}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export default function ArticlePage() {
+  const { articleSlug = '' } = useParams();
+  const { lang } = useLanguageMultilingual();
+
+  const article = useMemo(() => findArticleBySlug(articleSlug, lang), [articleSlug, lang]);
+  const course = useMemo(
+    () => (article ? getCourse(article.courseSlug, lang) : null),
+    [article, lang],
+  );
+  const track = useMemo(
+    () => (article ? getTrack(article.trackSlug, lang) : null),
+    [article, lang],
+  );
+  const neighbors = useMemo(
+    () =>
+      article
+        ? getArticleNeighbors(article.courseSlug, article.slug, lang)
+        : { previous: null, next: null },
+    [article, lang],
+  );
+  const headings = useMemo(() => (article ? extractHeadings(article.body) : []), [article]);
+
+  usePageTitle(article ? article.title : 'Article not found');
+
+  if (!article || !course) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+        <EmptyState
+          title="Article not found"
+          description="This lesson is not in the library yet. Browse the learning tracks to find the right chapter."
+          action={
+            <Link
+              to="/tracks"
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            >
+              Browse tracks
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" className="text-xs font-medium text-slate-500">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link to="/" className="hover:text-teal-700">
+              Home
+            </Link>
+          </li>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <li>
+            <Link to="/tracks" className="hover:text-teal-700">
+              Tracks
+            </Link>
+          </li>
+          {track ? (
+            <>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <li>
+                <Link to={`/tracks/${track.slug}`} className="hover:text-teal-700">
+                  {track.title}
+                </Link>
+              </li>
+            </>
+          ) : null}
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <li>
+            <Link to={`/courses/${course.slug}`} className="hover:text-teal-700">
+              {course.title}
+            </Link>
+          </li>
+        </ol>
+      </nav>
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_220px]">
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="px-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              Course contents
+            </p>
+            <CourseContents course={course} currentSlug={article.slug} />
+          </div>
+        </aside>
+
+        <article aria-labelledby="article-title" className="min-w-0">
+          <details className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:hidden">
+            <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+              <BookOpen className="h-4 w-4 text-teal-600" aria-hidden="true" />
+              Course contents
+            </summary>
+            <CourseContents course={course} currentSlug={article.slug} />
+          </details>
+          <header className="border-b border-slate-200 pb-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-700 ring-1 ring-teal-200">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                {course.title}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${
+                  DIFFICULTY_STYLES[article.difficulty] ?? DIFFICULTY_STYLES.Beginner
+                }`}
+              >
+                {article.difficulty}
+              </span>
+            </div>
+
+            <h1
+              id="article-title"
+              className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl"
+            >
+              {article.title}
+            </h1>
+            <p className="mt-3 text-base leading-7 text-slate-600">{article.description}</p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                {article.readingMinutes} min read
+              </span>
+              {article.updatedAt ? (
+                <span>Updated {formatDate(article.updatedAt)}</span>
+              ) : null}
+              <span className="inline-flex items-center gap-1.5">
+                <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+                {article.isFallback ? 'English fallback' : LANGUAGE_LABELS[lang]}
+              </span>
+            </div>
+
+            {article.isFallback ? (
+              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+                This article has not been translated into {LANGUAGE_LABELS[lang]} yet, so the
+                English version is shown. The rest of the interface remains in your language.
+              </p>
+            ) : null}
+          </header>
+
+          {headings.length > 0 ? (
+            <details className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 xl:hidden">
+              <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+                <List className="h-4 w-4 text-teal-600" aria-hidden="true" />
+                On this page
+              </summary>
+              <ul className="mt-3 space-y-1.5">
+                {headings.map((heading) => (
+                  <li key={heading.id} className={heading.level === 3 ? 'pl-4' : ''}>
+                    <a
+                      href={`#${heading.id}`}
+                      className="text-sm text-slate-600 hover:text-teal-700"
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+
+          <MarkdownBody body={article.body} className="mt-6" />
+
+          <nav
+            aria-label="Article navigation"
+            className="mt-12 grid gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2"
+          >
+            {neighbors.previous ? (
+              <Link
+                to={`/articles/${neighbors.previous.slug}`}
+                className="group rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-300 hover:bg-teal-50/30"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Previous
+                </span>
+                <span className="mt-1 block font-semibold text-slate-800 group-hover:text-teal-800">
+                  {neighbors.previous.title}
+                </span>
+              </Link>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+
+            {neighbors.next ? (
+              <Link
+                to={`/articles/${neighbors.next.slug}`}
+                className="group rounded-2xl border border-slate-200 bg-white p-4 text-right transition-colors hover:border-teal-300 hover:bg-teal-50/30 sm:col-start-2"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                  Next
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="mt-1 block font-semibold text-slate-800 group-hover:text-teal-800">
+                  {neighbors.next.title}
+                </span>
+              </Link>
+            ) : null}
+          </nav>
+        </article>
+
+        <aside className="hidden xl:block">
+          {headings.length > 0 ? (
+            <div className="sticky top-24">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                On this page
+              </p>
+              <nav aria-label="Table of contents" className="mt-3">
+                <ul className="space-y-2 border-l border-slate-200">
+                  {headings.map((heading) => (
+                    <li key={heading.id} className={heading.level === 3 ? 'pl-7' : 'pl-4'}>
+                      <a
+                        href={`#${heading.id}`}
+                        className="-ml-px block border-l border-transparent py-0.5 text-sm leading-5 text-slate-500 transition-colors hover:border-teal-400 hover:text-teal-700"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          ) : null}
+        </aside>
+      </div>
+    </div>
+  );
+}

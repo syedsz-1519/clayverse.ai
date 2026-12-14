@@ -7,8 +7,8 @@ import { LESSON_SUBTOPICS } from '../components/IndividualLessonView';
  * Generates rich, clean spoken content for the TTS Reader based on the given lesson ID.
  */
 export function getLessonTTSContent(
-  lessonId: string, 
-  lang: 'en' | 'hyd' | 'te' = 'en'
+  lessonId: string,
+  lang: string = 'en'
 ): { title: string; text: string } {
   const mod = LESSON_MODULES.find(m => m.id === lessonId) || LESSON_MODULES[0];
   const isHyd = lang === 'hyd' || lang === 'te';

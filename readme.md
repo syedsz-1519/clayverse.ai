@@ -3,10 +3,21 @@
 > **AI Education That Speaks Your Native Language**  
 > Learn artificial intelligence in English, Hindi, Telugu, Marathi, Tamil, Urdu, Roman Urdu, or Hinglish
 
-[![Status](https://img.shields.io/badge/status-production%20ready-brightgreen)](https://github.com/syedsz-1519/clayverse.ai)
+[![Status](https://img.shields.io/badge/status-M1%20complete-teal)](https://github.com/syedsz-1519/clayverse.ai)
 [![Languages](https://img.shields.io/badge/languages-8%2B-blue)](https://github.com/syedsz-1519/clayverse.ai)
-[![TypeScript](https://img.shields.io/badge/typescript-strict-blue)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/typescript-5.8-blue)](https://www.typescriptlang.org/)
 [![Open Source](https://img.shields.io/badge/open%20source-free-brightgreen)](https://github.com/syedsz-1519/clayverse.ai)
+
+## 🚧 Platform rebuild status
+
+Clayverse is moving from a single long-scroll explainer to a structured learning platform:
+
+- **M1 complete:** real URLs, reusable app shell, typed Track → Course → Chapter → Article content system, Markdown-backed seed lessons, glossary, resources, and honest empty states.
+- **Next:** full article renderer and search (M2), practice (M3), Clay interviewer backend (M4), accounts and progress (M5), then SEO, PWA, and performance (M6).
+
+See [`docs/platform.md`](docs/platform.md) for routes, content conventions, and the milestone plan.
+
+---
 
 ## 🚀 What is Clayverse AI?
 
