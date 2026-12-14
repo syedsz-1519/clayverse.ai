@@ -1,6 +1,460 @@
-import TracksPage from './TracksPage';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ArrowRight,
+  AudioLines,
+  BookOpen,
+  BrainCircuit,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  Globe2,
+  Languages,
+  Leaf,
+  Lightbulb,
+  MousePointer2,
+  Network,
+  Play,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import ClayLogo from '../components/ClayLogo';
+import { useLanguageMultilingual, SUPPORTED_LANGUAGES, type Language } from '../hooks/useLanguageMultilingual';
+import { LANGUAGE_LABELS } from '../lib/languages';
+import { listTracks } from '../lib/content/loader';
+import { audioEngine } from '../lib/audioEngine';
+import { usePageTitle } from '../hooks/usePageTitle';
 
-/** The Stitch home-tracks hub is the primary landing experience. */
+interface HomeCopy {
+  eyebrow: string;
+  headline: string;
+  description: string;
+  start: string;
+  preview: string;
+  lessonTitle: string;
+  lessonDescription: string;
+  scenes: [string, string, string];
+  narration: [string, string, string];
+}
+
+const HOME_COPY: Partial<Record<Language, HomeCopy>> = {
+  en: {
+    eyebrow: 'A friendly place to begin with AI',
+    headline: 'AI, explained like a friend — in your language.',
+    description: 'No coding. No intimidating math. Just short visual lessons that help you understand what AI is, where you meet it, and how it learns — one simple idea at a time.',
+    start: 'Start learning free',
+    preview: 'Preview a lesson',
+    lessonTitle: 'Teach Clay to spot a mango',
+    lessonDescription: 'A tiny, hands-on lesson. Tap a scene and watch the idea unfold.',
+    scenes: ['Show examples', 'Spot the pattern', 'Try a new one'],
+    narration: [
+      'Let’s teach Clay with examples. Show pictures of mangoes and papayas, just like you would teach a friend.',
+      'Clay compares the examples and notices clues that repeat. That is a pattern — not magic, and not a memorized rule.',
+      'Now show Clay a fruit it has not seen. It uses the clues it learned to make a careful guess.',
+    ],
+  },
+  hi: {
+    eyebrow: 'AI सीखने की एक दोस्ताना शुरुआत',
+    headline: 'AI को दोस्त की तरह समझें — अपनी भाषा में।',
+    description: 'कोडिंग नहीं। मुश्किल गणित नहीं। बस छोटे और दृश्य पाठ, जो AI को आसान उदाहरणों से समझाते हैं — एक कदम, एक विचार।',
+    start: 'मुफ़्त सीखना शुरू करें',
+    preview: 'एक पाठ देखें',
+    lessonTitle: 'Clay को आम पहचानना सिखाएँ',
+    lessonDescription: 'एक छोटा, मज़ेदार पाठ। दृश्य चुनें और सीखने का तरीका देखें।',
+    scenes: ['उदाहरण दिखाएँ', 'पैटर्न पहचानें', 'नई चीज़ आज़माएँ'],
+    narration: [
+      'आइए उदाहरणों से Clay को सिखाएँ। उसे आम और पपीते की तस्वीरें दिखाएँ।',
+      'Clay बार-बार दिखने वाले संकेत पहचानता है। यही पैटर्न है — कोई जादू नहीं।',
+      'अब एक नया फल दिखाएँ। Clay सीखे हुए संकेतों से अपना अनुमान लगाता है।',
+    ],
+  },
+  te: {
+    eyebrow: 'AI నేర్చుకోవడానికి స్నేహపూర్వక ఆరంభం',
+    headline: 'AIని సులభంగా అర్థం చేసుకోండి — మీ భాషలో.',
+    description: 'కోడింగ్ అవసరం లేదు. కఠినమైన గణితం లేదు. AIని చిన్న చిన్న దృశ్య పాఠాలతో, ఒక్కో ఆలోచనగా నేర్చుకోండి.',
+    start: 'ఉచితంగా నేర్చుకోవడం మొదలుపెట్టండి',
+    preview: 'ఒక పాఠం చూడండి',
+    lessonTitle: 'మామిడిని గుర్తించడం Clayకి నేర్పండి',
+    lessonDescription: 'చిన్న, సరదా పాఠం. ఒక దృశ్యాన్ని ఎంచుకుని ఆలోచన ఎలా బయటపడుతుందో చూడండి.',
+    scenes: ['ఉదాహరణలు చూపండి', 'నమూనా గుర్తించండి', 'కొత్తదాన్ని ప్రయత్నించండి'],
+    narration: [
+      'ఉదాహరణలతో Clayకి నేర్పుదాం. స్నేహితుడికి చూపినట్లే మామిడి, బొప్పాయి చిత్రాలు చూపండి.',
+      'మళ్లీ మళ్లీ కనిపించే సంకేతాలను Clay గమనిస్తుంది. అదే ఒక నమూనా — మాయ కాదు.',
+      'ఇప్పుడు కొత్త పండును చూపండి. నేర్చుకున్న సంకేతాలతో Clay ఒక అంచనా వేస్తుంది.',
+    ],
+  },
+  mr: {
+    eyebrow: 'AI शिकण्याची मैत्रीपूर्ण सुरुवात',
+    headline: 'AI समजून घ्या — अगदी सोप्या भाषेत.',
+    description: 'कोडिंग नाही. कठीण गणित नाही. छोट्या दृश्य धड्यांतून, एका वेळी एक कल्पना शिकूया.',
+    start: 'मोफत शिकायला सुरुवात करा',
+    preview: 'एक धडा पाहा',
+    lessonTitle: 'Clay ला आंबा ओळखायला शिकवा',
+    lessonDescription: 'एक छोटासा, कृतीतून शिकवणारा धडा. दृश्य निवडा आणि कल्पना उलगडताना पाहा.',
+    scenes: ['उदाहरणे दाखवा', 'नमुना ओळखा', 'नवीन उदाहरण वापरा'],
+    narration: [
+      'चला, उदाहरणांनी Clay ला शिकवूया. आंबा आणि पपईची चित्रे दाखवा.',
+      'Clay पुन्हा पुन्हा दिसणारे संकेत शोधतो. तो एक नमुना आहे — जादू नाही.',
+      'आता न पाहिलेले फळ दाखवा. शिकलेल्या संकेतांवरून Clay अंदाज लावतो.',
+    ],
+  },
+  ta: {
+    eyebrow: 'AI கற்க ஓர் இனிய தொடக்கம்',
+    headline: 'AI-ஐ எளிமையாகப் புரிந்துகொள்ளுங்கள் — உங்கள் மொழியில்.',
+    description: 'கோடிங் தேவையில்லை. கடினமான கணிதமும் இல்லை. சிறிய காட்சிப் பாடங்கள் மூலம், ஒவ்வொரு கருத்தாக AI-ஐப் புரிந்துகொள்வோம்.',
+    start: 'இலவசமாகக் கற்கத் தொடங்குங்கள்',
+    preview: 'ஒரு பாடத்தைப் பாருங்கள்',
+    lessonTitle: 'மாம்பழத்தை அடையாளம் காண Clay-க்கு கற்பிக்கவும்',
+    lessonDescription: 'சிறிய, செயல்முறைப் பாடம். ஒரு காட்சியைத் தேர்ந்தெடுத்து கருத்து விளங்குவதைப் பாருங்கள்.',
+    scenes: ['உதாரணங்களைக் காட்டு', 'வடிவத்தைக் கண்டறி', 'புதியதை முயற்சி செய்'],
+    narration: [
+      'உதாரணங்கள் மூலம் Clay-க்கு கற்பிப்போம். மாம்பழம், பப்பாளிப் படங்களைக் காட்டுங்கள்.',
+      'மீண்டும் வரும் குறிப்புகளை Clay கவனிக்கிறது. அதுதான் ஒரு முறை — மந்திரம் அல்ல.',
+      'இப்போது புதிய பழத்தைக் காட்டுங்கள். கற்ற குறிப்புகளை வைத்து Clay ஒரு கணிப்பு செய்கிறது.',
+    ],
+  },
+  ur: {
+    eyebrow: 'مصنوعی ذہانت سیکھنے کا دوستانہ آغاز',
+    headline: 'مصنوعی ذہانت کو اپنی زبان میں آسانی سے سمجھیں۔',
+    description: 'کوڈنگ نہیں۔ مشکل ریاضی نہیں۔ صرف چھوٹے، بصری اسباق — ایک آسان خیال سے اگلے خیال تک۔',
+    start: 'مفت سیکھنا شروع کریں',
+    preview: 'سبق دیکھیں',
+    lessonTitle: 'Clay کو آم پہچاننا سکھائیں',
+    lessonDescription: 'ایک مختصر، عملی سبق۔ منظر منتخب کریں اور خیال کو سمجھتے دیکھیں۔',
+    scenes: ['مثالیں دکھائیں', 'پیٹرن پہچانیں', 'نئی مثال آزمائیں'],
+    narration: [
+      'آئیے مثالوں سے Clay کو سکھائیں۔ آم اور پپیتے کی تصویریں دکھائیں۔',
+      'Clay بار بار نظر آنے والی نشانیاں پہچانتا ہے۔ یہی پیٹرن ہے — کوئی جادو نہیں۔',
+      'اب ایک نیا پھل دکھائیں۔ سیکھی ہوئی نشانیوں سے Clay اندازہ لگاتا ہے۔',
+    ],
+  },
+  roman_ur: {
+    eyebrow: 'AI seekhne ka ek dostana aaghaz',
+    headline: 'AI ko dost ki tarah samjho — apni zubaan mein.',
+    description: 'Coding nahi. Mushkil maths nahi. Bas chhote visual lessons, jo AI ko asaan misaalon se samjhate hain — ek waqt mein ek khayal.',
+    start: 'Muft seekhna shuru karo',
+    preview: 'Lesson ka preview dekho',
+    lessonTitle: 'Clay ko aam pehchanna sikhao',
+    lessonDescription: 'Ek chhota, hands-on lesson. Scene chuno aur idea ko saamne aate dekho.',
+    scenes: ['Misaalein dikhao', 'Pattern pehchano', 'Naya try karo'],
+    narration: [
+      'Chalo misaalon se Clay ko sikhate hain. Aam aur papita ki tasveerein dikhao.',
+      'Clay baar baar dikhne wale clues ko pehchanta hai. Isi ko pattern kehte hain — jadoo nahi.',
+      'Ab ek naya phal dikhao. Seekhe hue clues se Clay ek andaza lagata hai.',
+    ],
+  },
+  hinglish: {
+    eyebrow: 'AI seekhne ka friendly start',
+    headline: 'AI ko simple way mein samjho — apni language mein.',
+    description: 'No coding. No scary maths. Bas short visual lessons jo AI ko everyday examples se samjhate hain — one idea at a time.',
+    start: 'Free mein learning shuru karo',
+    preview: 'Lesson preview dekho',
+    lessonTitle: 'Clay ko mango pehchanna sikhao',
+    lessonDescription: 'Ek mini hands-on lesson. Scene choose karo aur idea ko unfold hote dekho.',
+    scenes: ['Examples dikhao', 'Pattern spot karo', 'Naya try karo'],
+    narration: [
+      'Chalo examples se Clay ko sikhate hain. Mango aur papaya ki pictures dikhao.',
+      'Clay repeated clues notice karta hai. Yehi pattern hai — magic nahi.',
+      'Ab ek naya fruit dikhao. Jo clues seekhe, unse Clay guess karta hai.',
+    ],
+  },
+};
+
+const SCENES = [0, 1, 2] as const;
+
+function LessonArtwork({ scene }: { scene: number }) {
+  return (
+    <div className="relative flex min-h-[310px] items-center justify-center overflow-hidden rounded-[22px] border-2 border-[#0B1020] bg-[#F7F5F0] px-4 py-8 sm:min-h-[360px] sm:px-8">
+      <div className="absolute inset-0 opacity-50" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(#D6D1C7 1px, transparent 1px)', backgroundSize: '18px 18px' }} />
+      <div className="absolute -left-12 -top-14 h-40 w-40 rounded-full bg-[#FF7A45]/10 blur-2xl" aria-hidden="true" />
+      <div className="absolute -bottom-16 -right-10 h-48 w-48 rounded-full bg-[#6C5CE7]/10 blur-2xl" aria-hidden="true" />
+
+      <AnimatePresence mode="wait">
+        {scene === 0 ? (
+          <motion.div key="examples" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="relative z-10 grid w-full max-w-[390px] grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
+            <div className="grid gap-3">
+              <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 3 }} className="rounded-2xl border-2 border-[#0B1020] bg-white p-3 text-center shadow-[3px_3px_0_#0B1020] sm:p-4">
+                <span className="text-4xl sm:text-5xl" role="img" aria-label="mango">🥭</span><p className="mt-1 text-xs font-bold text-[#414658]">mango</p>
+              </motion.div>
+              <motion.div animate={{ y: [0, 4, 0] }} transition={{ repeat: Infinity, duration: 3.4 }} className="rounded-2xl border-2 border-[#0B1020] bg-white p-3 text-center shadow-[3px_3px_0_#0B1020] sm:p-4">
+                <span className="text-4xl sm:text-5xl" role="img" aria-label="papaya">🍈</span><p className="mt-1 text-xs font-bold text-[#414658]">papaya</p>
+              </motion.div>
+            </div>
+            <div className="flex flex-col items-center gap-2 text-[#6C5CE7]" aria-hidden="true">
+              <motion.div animate={{ x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.8 }}><ArrowRight className="h-7 w-7" /></motion.div>
+              <motion.div animate={{ x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.8, delay: 0.3 }}><ArrowRight className="h-7 w-7" /></motion.div>
+            </div>
+            <div className="flex flex-col items-center gap-3">
+              <motion.div animate={{ y: [0, -7, 0], rotate: [0, 2, 0] }} transition={{ repeat: Infinity, duration: 3.6 }} className="rounded-[28px] border-2 border-[#0B1020] bg-white p-4 shadow-[4px_4px_0_#0B1020] sm:p-5">
+                <ClayLogo size={74} />
+              </motion.div>
+              <span className="rounded-full border border-[#0B1020] bg-[#FFEDE7] px-3 py-1 font-mono text-[11px] font-bold text-[#5B1B00]">CLAY</span>
+            </div>
+          </motion.div>
+        ) : null}
+
+        {scene === 1 ? (
+          <motion.div key="pattern" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className="relative z-10 flex w-full max-w-[470px] flex-col items-center gap-6">
+            <div className="flex items-center gap-3 rounded-full border-2 border-[#0B1020] bg-white px-4 py-2 font-mono text-xs font-bold shadow-[3px_3px_0_#0B1020]">
+              <BrainCircuit className="h-4 w-4 text-[#6C5CE7]" /> Clay notices shared clues
+            </div>
+            <div className="relative flex h-36 w-full items-center justify-center">
+              <svg className="absolute inset-0 h-full w-full" viewBox="0 0 460 150" fill="none" aria-hidden="true">
+                <path d="M56 42L210 75M56 108L210 75M210 75L404 42M210 75L404 108" stroke="#6C5CE7" strokeWidth="3" strokeDasharray="7 8" />
+                <motion.circle r="5" fill="#FF7A45" animate={{ cx: [56, 210, 404], cy: [42, 75, 42] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }} />
+                <motion.circle r="5" fill="#2EE6A6" animate={{ cx: [56, 210, 404], cy: [108, 75, 108] }} transition={{ duration: 2.8, repeat: Infinity, ease: 'linear', delay: 0.3 }} />
+              </svg>
+              <div className="absolute left-2 top-1 rounded-2xl border-2 border-[#0B1020] bg-white p-3 text-3xl shadow-[3px_3px_0_#0B1020] sm:left-5">🥭</div>
+              <div className="absolute bottom-1 left-2 rounded-2xl border-2 border-[#0B1020] bg-white p-3 text-3xl shadow-[3px_3px_0_#0B1020] sm:left-5">🍈</div>
+              <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 2 }} className="relative z-10 rounded-[24px] border-2 border-[#0B1020] bg-white p-3 shadow-[4px_4px_0_#0B1020]">
+                <Network className="h-11 w-11 text-[#6C5CE7]" />
+              </motion.div>
+              <div className="absolute right-2 top-1 rounded-2xl border-2 border-[#0B1020] bg-[#FFEDE7] p-3 text-3xl shadow-[3px_3px_0_#0B1020] sm:right-5">🥭</div>
+              <div className="absolute bottom-1 right-2 rounded-2xl border-2 border-[#0B1020] bg-[#BEFFDD] p-3 text-3xl shadow-[3px_3px_0_#0B1020] sm:right-5">🍈</div>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              {['shape', 'colour', 'texture'].map((clue, index) => (
+                <motion.span key={clue} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.16 }} className="rounded-full border border-[#0B1020] bg-white px-3 py-1 font-mono text-[11px] font-bold text-[#414658]">{clue}</motion.span>
+              ))}
+            </div>
+          </motion.div>
+        ) : null}
+
+        {scene === 2 ? (
+          <motion.div key="guess" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="relative z-10 flex w-full max-w-[410px] flex-col items-center gap-5">
+            <div className="flex w-full items-center justify-between gap-3">
+              <motion.div initial={{ x: -18, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 160 }} className="rounded-2xl border-2 border-[#0B1020] bg-white p-4 text-center shadow-[3px_3px_0_#0B1020]">
+                <span className="text-5xl" role="img" aria-label="new fruit">🥭</span><p className="mt-1 text-xs font-bold">New fruit</p>
+              </motion.div>
+              <motion.div animate={{ x: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.8 }}><ArrowRight className="h-7 w-7 text-[#6C5CE7]" /></motion.div>
+              <div className="rounded-2xl border-2 border-[#0B1020] bg-white p-3 shadow-[3px_3px_0_#0B1020]"><ClayLogo size={66} /></div>
+            </div>
+            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.28, type: 'spring' }} className="flex w-full items-center gap-3 rounded-2xl border-2 border-[#0B1020] bg-[#BEFFDD] p-4 shadow-[4px_4px_0_#0B1020]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#0B1020] bg-white"><Check className="h-5 w-5 text-emerald-700" /></span>
+              <div><p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#003825]">Clay's guess</p><p className="text-lg font-extrabold text-[#003825]">Looks like a mango!</p></div>
+              <Sparkles className="ml-auto h-5 w-5 text-[#6C5CE7]" />
+            </motion.div>
+            <p className="text-center text-xs font-medium text-[#414658]">A guess from examples — not a magical answer.</p>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function HomePage() {
-  return <TracksPage />;
+  const { lang, setLang } = useLanguageMultilingual();
+  const [activeScene, setActiveScene] = useState(0);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const copy = HOME_COPY[lang] ?? HOME_COPY.en!;
+  const tracks = useMemo(() => listTracks(lang), [lang]);
+
+  usePageTitle(
+    'Learn AI from zero, in your language',
+    'A free, beginner-first AI learning experience with Clay: visual lessons, plain-language explanations, and eight language options.',
+  );
+
+  useEffect(() => () => audioEngine.stopSpeaking(), []);
+
+  const toggleNarration = () => {
+    if (isSpeaking) {
+      audioEngine.stopSpeaking();
+      setIsSpeaking(false);
+      return;
+    }
+
+    setIsSpeaking(true);
+    audioEngine.speak(copy.narration[activeScene], lang, () => setIsSpeaking(false));
+  };
+
+  const changeLanguage = (language: Language) => {
+    audioEngine.stopSpeaking();
+    setIsSpeaking(false);
+    setLang(language);
+  };
+
+  return (
+    <div className="overflow-hidden bg-[#F7F5F0] text-[#0B1020]">
+      <section className="relative isolate border-b-2 border-[#0B1020]">
+        <div className="absolute inset-0 -z-10 opacity-60" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(#D6D1C7 1.2px, transparent 1.2px)', backgroundSize: '20px 20px' }} />
+        <div className="absolute -left-36 top-8 -z-10 h-96 w-96 rounded-full bg-[#FF7A45]/10 blur-3xl" aria-hidden="true" />
+        <div className="absolute -right-32 bottom-0 -z-10 h-96 w-96 rounded-full bg-[#6C5CE7]/10 blur-3xl" aria-hidden="true" />
+
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }} className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B1020] bg-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0_#0B1020]">
+              <Sparkles className="h-3.5 w-3.5 text-[#6C5CE7]" aria-hidden="true" />
+              {copy.eyebrow}
+            </div>
+
+            <h1 className="mt-6 max-w-2xl text-balance font-display text-[42px] font-black leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[68px]">
+              {copy.headline.split(' — ')[0]}{' '}
+              {copy.headline.includes(' — ') ? <span className="relative inline-block text-[#D95D2E]">— {copy.headline.split(' — ').slice(1).join(' — ')}<svg className="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 260 12" fill="none" aria-hidden="true"><path d="M3 8C62 2 146 2 257 7" stroke="#FF7A45" strokeWidth="4" strokeLinecap="round" /></svg></span> : null}
+            </h1>
+            <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-[#414658] sm:text-lg sm:leading-8">{copy.description}</p>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link to="/articles/what-is-ai" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#0B1020] bg-[#FF7A45] px-5 py-3 text-sm font-extrabold shadow-[4px_4px_0_#0B1020] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#0B1020] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C5CE7]/30">
+                {copy.start}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <a href="#lesson-preview" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#0B1020] bg-white px-5 py-3 text-sm font-bold shadow-[3px_3px_0_#0B1020] transition-transform hover:-translate-y-0.5">
+                <Play className="h-4 w-4 fill-current text-[#6C5CE7]" aria-hidden="true" />{copy.preview}
+              </a>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#414658]">
+              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-700" />No account needed to explore</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-700" />Made for complete beginners</span>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#0B1020]/15 pt-5">
+              <span className="inline-flex items-center gap-2 text-xs font-bold text-[#414658]"><Languages className="h-4 w-4 text-[#6C5CE7]" />Learn in your language</span>
+              <label className="sr-only" htmlFor="home-language">Choose your language</label>
+              <select id="home-language" value={lang} onChange={(event) => changeLanguage(event.target.value as Language)} className="h-10 min-w-48 rounded-lg border-2 border-[#0B1020] bg-white px-3 text-sm font-bold shadow-[2px_2px_0_#0B1020] outline-none focus-visible:ring-4 focus-visible:ring-[#6C5CE7]/30">
+                {SUPPORTED_LANGUAGES.map((language) => <option key={language} value={language}>{LANGUAGE_LABELS[language]}</option>)}
+              </select>
+              <span className="text-[11px] text-[#414658]">8 language choices · switch anytime</span>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.65, delay: 0.12 }} className="lg:col-span-6">
+            <div className="relative mx-auto max-w-[590px]">
+              <div className="absolute -right-3 -top-3 z-20 hidden -rotate-3 items-center gap-2 rounded-lg border-2 border-[#0B1020] bg-[#BEFFDD] px-3 py-2 font-mono text-[11px] font-bold shadow-[3px_3px_0_#0B1020] sm:inline-flex"><AudioLines className="h-4 w-4" />VISUAL + AUDIO</div>
+              <div className="rounded-[26px] border-2 border-[#0B1020] bg-white p-4 shadow-[8px_8px_0_#0B1020] sm:p-6">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#0B1020] bg-[#FFEDE7]"><Lightbulb className="h-5 w-5 text-[#B94E25]" /></div>
+                    <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.13em] text-[#6C5CE7]">LESSON PREVIEW · 01</p><h2 className="mt-0.5 text-sm font-extrabold sm:text-base">{copy.lessonTitle}</h2></div>
+                  </div>
+                  <button type="button" onClick={toggleNarration} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#0B1020] bg-white transition-colors hover:bg-[#F3EEFF] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C5CE7]/30" aria-label={isSpeaking ? 'Stop Clay narration' : 'Listen to Clay explain this scene'} title={isSpeaking ? 'Stop narration' : 'Listen to Clay'}>
+                    {isSpeaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  </button>
+                </div>
+                <p className="mb-4 text-xs leading-5 text-[#414658]">{copy.lessonDescription}</p>
+                <LessonArtwork scene={activeScene} />
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {SCENES.map((scene) => (
+                    <button key={scene} type="button" onClick={() => { setActiveScene(scene); if (isSpeaking) { audioEngine.stopSpeaking(); setIsSpeaking(false); } }} aria-pressed={activeScene === scene} className={`min-h-12 rounded-lg border-2 px-2 py-2 text-center text-[11px] font-bold leading-tight transition-all sm:px-3 sm:text-xs ${activeScene === scene ? 'border-[#0B1020] bg-[#0B1020] text-white shadow-[2px_2px_0_#6C5CE7]' : 'border-[#0B1020]/20 bg-white text-[#414658] hover:border-[#0B1020] hover:bg-[#F7F5F0]'}`}>
+                      <span className="mr-1 font-mono opacity-70">0{scene + 1}</span>{copy.scenes[scene]}
+                    </button>
+                  ))}
+                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div key={`${lang}-${activeScene}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} className="mt-4 flex items-start gap-3 rounded-xl border-2 border-[#0B1020] bg-[#F7F5F0] p-3 sm:p-4">
+                    <motion.div animate={{ y: isSpeaking ? [0, -3, 0] : [0, -2, 0] }} transition={{ duration: isSpeaking ? 0.45 : 3, repeat: Infinity }} className="shrink-0 rounded-full bg-[#FF7A45] p-1.5"><ClayLogo size={34} /></motion.div>
+                    <div className="min-w-0"><p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6C5CE7]">CLAY · YOUR LEARNING BUDDY</p><p className="mt-1 text-xs leading-5 text-[#414658] sm:text-sm">{copy.narration[activeScene]}</p></div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              <div className="absolute -bottom-5 -left-3 -z-10 h-20 w-28 rounded-2xl border-2 border-[#0B1020] bg-[#6C5CE7] sm:-left-5 sm:w-40" aria-hidden="true" />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="border-b-2 border-[#0B1020] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-3 px-4 py-6 sm:grid-cols-3 sm:px-6 lg:px-8">
+          {[
+            { icon: CircleHelp, title: 'Start from zero', detail: 'No tech background or prerequisites.' },
+            { icon: MousePointer2, title: 'Learn by exploring', detail: 'Tap through animated ideas, not long lectures.' },
+            { icon: Globe2, title: 'Keep your language', detail: 'Choose from 8 language options at any time.' },
+          ].map((item) => {
+            const Icon = item.icon;
+            return <div key={item.title} className="flex items-center gap-3 rounded-xl px-3 py-3 sm:justify-center sm:border-r sm:border-[#0B1020]/10 last:sm:border-r-0"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#0B1020] bg-[#F3EEFF]"><Icon className="h-5 w-5 text-[#6C5CE7]" /></span><div><h2 className="text-sm font-extrabold">{item.title}</h2><p className="mt-0.5 text-xs text-[#414658]">{item.detail}</p></div></div>;
+          })}
+        </div>
+      </section>
+
+      <section id="lesson-preview" className="scroll-mt-24 mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-center lg:px-8">
+        <div className="lg:col-span-5">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6C5CE7]">A TEACHER, NOT A TEXTBOOK</p>
+          <h2 className="mt-3 max-w-lg font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">Meet Clay, your patient AI learning buddy.</h2>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-[#414658] sm:text-base">Clay breaks big-sounding ideas into friendly scenes, everyday comparisons, and small steps. Pause, replay, or switch the scene whenever you need — there is no rush and no “silly” question.</p>
+          <div className="mt-6 space-y-3">
+            {[
+              'Explains the idea before introducing technical words',
+              'Uses examples you can picture from everyday life',
+              'Lets you listen to the current explanation in your selected language',
+            ].map((item) => <p key={item} className="flex items-start gap-2.5 text-sm font-semibold text-[#263044]"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />{item}</p>)}
+          </div>
+          <Link to="/articles/what-is-ai" className="mt-7 inline-flex items-center gap-2 text-sm font-extrabold text-[#0B1020] underline decoration-2 underline-offset-4 hover:text-[#6C5CE7]">Try the first real lesson<ChevronRight className="h-4 w-4" /></Link>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="relative overflow-hidden rounded-[28px] border-2 border-[#0B1020] bg-[#161B2B] p-5 text-white shadow-[6px_6px_0_#6C5CE7] sm:p-8">
+            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#6C5CE7]/20 blur-3xl" aria-hidden="true" />
+            <div className="relative grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#BEFFDD]">The Clayverse way</span><h3 className="mt-4 max-w-md text-2xl font-extrabold leading-tight sm:text-3xl">From “What is AI?” to “I get it.”</h3><p className="mt-3 max-w-md text-sm leading-6 text-white/70">The lesson is right here on the page — with pictures, motion, and a quick check when you’re ready. No video-link detour required.</p></div>
+              <motion.div animate={{ y: [0, -7, 0], rotate: [0, 2, 0] }} transition={{ duration: 4, repeat: Infinity }} className="mx-auto flex h-32 w-32 items-center justify-center rounded-[28px] border-2 border-white/20 bg-white/10 sm:mx-0 sm:h-40 sm:w-40"><ClayLogo size={108} /></motion.div>
+            </div>
+            <div className="relative mt-7 grid gap-2 sm:grid-cols-3">
+              {[
+                { icon: BookOpen, number: '01', title: 'See an example', text: 'Start with something familiar.' },
+                { icon: BrainCircuit, number: '02', title: 'Find the idea', text: 'Notice the pattern together.' },
+                { icon: Sparkles, number: '03', title: 'Try it yourself', text: 'Make a guess and see why.' },
+              ].map((step) => {
+                const Icon = step.icon;
+                return <div key={step.number} className="rounded-xl border border-white/15 bg-white/[0.06] p-4"><div className="flex items-center justify-between"><span className="font-mono text-xs text-[#BEFFDD]">{step.number}</span><Icon className="h-4 w-4 text-[#FFB547]" /></div><h4 className="mt-4 text-sm font-extrabold">{step.title}</h4><p className="mt-1 text-xs leading-5 text-white/65">{step.text}</p></div>;
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y-2 border-[#0B1020] bg-[#EFECE4]">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6C5CE7]">YOUR LANGUAGE BELONGS HERE</p>
+            <h2 className="mt-3 font-display text-3xl font-black tracking-tight sm:text-4xl">AI learning should sound like you.</h2>
+            <p className="mt-3 text-sm leading-6 text-[#414658] sm:text-base">Choose a language now. The choice carries into the platform, and lessons show a clear fallback when a translation is still being prepared.</p>
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-2.5">
+            {SUPPORTED_LANGUAGES.map((language) => (
+              <button key={language} type="button" onClick={() => changeLanguage(language)} aria-pressed={lang === language} className={`rounded-full border-2 px-4 py-2.5 text-sm font-bold shadow-[2px_2px_0_#0B1020] transition-all hover:-translate-y-0.5 ${lang === language ? 'border-[#0B1020] bg-[#0B1020] text-white' : 'border-[#0B1020]/30 bg-white text-[#0B1020] hover:border-[#0B1020]'}`}>
+                {LANGUAGE_LABELS[language]}
+              </button>
+            ))}
+          </div>
+          <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 rounded-2xl border-2 border-[#0B1020] bg-white p-5 text-center shadow-[4px_4px_0_#0B1020] sm:flex-row sm:text-left">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#0B1020] bg-[#F3EEFF]"><Languages className="h-6 w-6 text-[#6C5CE7]" /></span>
+            <div className="flex-1"><p className="text-sm font-extrabold">Your preference is remembered on this device.</p><p className="mt-1 text-xs leading-5 text-[#414658]">English · Hindi · Telugu · Marathi · Tamil · Urdu · Roman Urdu · Hinglish</p></div>
+            <span className="rounded-full border border-[#0B1020] bg-[#BEFFDD] px-3 py-1 font-mono text-[10px] font-bold text-[#003825]">{LANGUAGE_LABELS[lang]}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6C5CE7]">A CLEAR PATH, AT YOUR PACE</p><h2 className="mt-2 font-display text-3xl font-black tracking-tight sm:text-4xl">Where curiosity can take you.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-[#414658] sm:text-base">Start with the basics. Move on when you feel ready. Every path opens into real lessons inside Clayverse.</p></div>
+          <Link to="/tracks" className="inline-flex shrink-0 items-center gap-2 text-sm font-extrabold underline decoration-2 underline-offset-4">See all learning paths<ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {tracks.map((track, index) => {
+            const icons = [Leaf, BrainCircuit, Sparkles];
+            const Icon = icons[index % icons.length];
+            const labels = ['Begin with familiar ideas', 'Understand how models learn', 'Explore the AI behind new tools'];
+            return <Link key={track.slug} to={`/tracks/${track.slug}`} className="group flex min-h-[230px] flex-col rounded-2xl border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#0B1020] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C5CE7]/30 sm:p-6">
+              <div className="flex items-start justify-between"><span className={`flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#0B1020] ${index === 0 ? 'bg-[#FFEDE7]' : index === 1 ? 'bg-[#F3EEFF]' : 'bg-[#BEFFDD]'}`}><Icon className="h-6 w-6" /></span><span className="font-mono text-xs font-bold text-[#414658]">0{index + 1}</span></div>
+              <p className="mt-5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#6C5CE7]">{labels[index] ?? 'Explore at your pace'}</p>
+              <h3 className="mt-1 text-xl font-extrabold">{track.title}</h3>
+              <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#414658]">{track.description}</p>
+              <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-extrabold">Open this path<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+            </Link>;
+          })}
+        </div>
+      </section>
+
+      <section className="px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-[28px] border-2 border-[#0B1020] bg-[#FF7A45] shadow-[7px_7px_0_#0B1020]">
+          <div className="grid items-center gap-6 p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:p-12">
+            <div><div className="inline-flex items-center gap-2 rounded-full border border-[#0B1020]/30 bg-white/30 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" />Your first step is small</div><h2 className="mt-4 max-w-2xl font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">You don’t need to be technical to understand AI.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-[#321708]/80 sm:text-base">Start with one short lesson. Learn at your own pace, in a language that feels familiar. No account is needed to explore.</p></div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col"><Link to="/articles/what-is-ai" className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#0B1020] bg-[#0B1020] px-5 py-3 text-sm font-extrabold text-white shadow-[3px_3px_0_#fff] transition-transform hover:-translate-y-0.5">Open lesson one<ArrowRight className="h-4 w-4" /></Link><Link to="/login" className="text-center text-xs font-bold underline decoration-2 underline-offset-4">Already have an account? Sign in</Link></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  );
 }
