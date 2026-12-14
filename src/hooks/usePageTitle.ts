@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
+import { usePageSeo } from '../lib/seo';
 
-const SITE_NAME = 'Clayverse AI';
-
-/** Keeps the document title in sync with the active route. */
-export function usePageTitle(title: string) {
-  useEffect(() => {
-    document.title = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — Learn AI, one concept at a time`;
-  }, [title]);
+/**
+ * Keeps the document title, canonical URL and social metadata in sync with
+ * the active route. Prefer `usePageSeo` when a page also needs structured data.
+ */
+export function usePageTitle(title: string, description?: string) {
+  usePageSeo({ title, description });
 }

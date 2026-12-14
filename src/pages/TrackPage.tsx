@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight, Clock3, GraduationCap, Layers } from 'lucide-react';
 import { useLanguageMultilingual } from '../hooks/useLanguageMultilingual';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageSeo } from '../lib/seo';
 import { getTrack } from '../lib/content/loader';
 import { TRACK_ACCENTS, TRACK_ICONS } from '../lib/content/visuals';
 import { EmptyState } from '../components/ui/PageState';
@@ -11,7 +11,28 @@ export default function TrackPage() {
   const { trackSlug = '' } = useParams();
   const { lang } = useLanguageMultilingual();
   const track = useMemo(() => getTrack(trackSlug, lang), [trackSlug, lang]);
-  usePageTitle(track ? track.title : 'Track not found');
+  usePageSeo({
+    title: track ? track.title : 'Track not found',
+    description: track?.description,
+    path: track ? `/tracks/${track.slug}` : undefined,
+    noIndex: !track,
+    jsonLd: track
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: track.title,
+          description: track.description,
+          inLanguage: lang,
+          isPartOf: { '@type': 'WebSite', name: 'Clayverse AI', url: 'https://clayverseai.vercel.app' },
+          hasPart: track.courses.map((course) => ({
+            '@type': 'Course',
+            name: course.title,
+            description: course.description,
+            url: `https://clayverseai.vercel.app/courses/${course.slug}`,
+          })),
+        }
+      : undefined,
+  });
 
   if (!track) {
     return (

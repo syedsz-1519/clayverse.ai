@@ -5,9 +5,9 @@ export type LocalizedText = { en: string } & Partial<Record<Language, string>>;
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
-export type TrackIcon = 'sparkles' | 'brain' | 'bot';
+export type TrackIcon = 'sparkles' | 'brain' | 'bot' | 'code' | 'target';
 
-export type TrackAccent = 'teal' | 'emerald' | 'cyan';
+export type TrackAccent = 'teal' | 'emerald' | 'cyan' | 'lime';
 
 export interface CourseDefinition {
   slug: string;

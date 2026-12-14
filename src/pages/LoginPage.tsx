@@ -1,10 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageSeo } from '../lib/seo';
 import { PageHeader } from '../components/ui/PageState';
 
 export default function LoginPage() {
-  usePageTitle('Sign in');
+  usePageSeo({
+    title: 'Sign in',
+    description:
+      'Clayverse accounts are being rebuilt on Firebase Auth with a reviewed Firestore data model.',
+    path: '/login',
+    noIndex: true,
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">

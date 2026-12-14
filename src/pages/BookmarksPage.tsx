@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bookmark } from 'lucide-react';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageSeo } from '../lib/seo';
 import { EmptyState, PageHeader } from '../components/ui/PageState';
 
 export default function BookmarksPage() {
-  usePageTitle('Bookmarks');
+  usePageSeo({
+    title: 'Bookmarks',
+    description: 'Lessons, glossary terms, and practice problems you saved for another pass.',
+    path: '/bookmarks',
+    noIndex: true,
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">

@@ -40,7 +40,7 @@ const MODES = [
 ];
 
 export default function InterviewPage() {
-  usePageTitle('Clay mock interviewer');
+  usePageTitle('Clay mock interviewer', 'Practise technical, coding, HR, and resume interviews with Clay — a patient AI coach that gives feedback after every answer.');
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

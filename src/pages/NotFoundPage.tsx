@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Home } from 'lucide-react';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageSeo } from '../lib/seo';
 
 const LINKS = [
   { to: '/tracks', label: 'Learning tracks' },
@@ -10,7 +10,11 @@ const LINKS = [
 ];
 
 export default function NotFoundPage() {
-  usePageTitle('Page not found');
+  usePageSeo({
+    title: 'Page not found',
+    description: 'This page does not exist. Browse the learning tracks, glossary, practice, or Clay interviewer instead.',
+    noIndex: true,
+  });
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-24 text-center sm:px-6">

@@ -11,7 +11,7 @@ const PLANNED_FILTERS = [
 ];
 
 export default function PracticePage() {
-  usePageTitle('Practice');
+  usePageTitle('Practice', 'Practice AI and machine learning concepts with short checks, coding drills, and interview-style problems.');
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

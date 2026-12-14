@@ -5,7 +5,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { EmptyState, PageHeader } from '../components/ui/PageState';
 
 export default function GlossaryPage() {
-  usePageTitle('AI glossary');
+  usePageTitle('AI glossary', 'Plain-language definitions for AI, machine learning, deep learning, LLM, and RAG terms — searchable in one place.');
   const [query, setQuery] = useState('');
 
   const sections = useMemo(() => {
@@ -27,12 +27,14 @@ export default function GlossaryPage() {
   const termCount = sections.reduce((total, section) => total + section.terms.length, 0);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <PageHeader
-        eyebrow="Reference"
-        title="The AI glossary"
-        description="Plain-language definitions for the terms that show up in every AI conversation. Search by word or by the idea you are trying to remember."
-      />
+    <div className="mx-auto max-w-[1400px] px-3 py-8 sm:px-5 lg:px-7">
+      <div className="overflow-hidden rounded-sm border border-slate-200 bg-white">
+        <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-5 sm:px-7">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Reference library</p>
+          <h1 className="mt-1.5 font-display text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">AI glossary</h1>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Plain-language definitions for the terms that show up in every AI conversation. Search by word or by the idea you are trying to remember.</p>
+        </div>
+        <div className="p-4 sm:p-6">
 
       <div className="mt-8 max-w-xl">
         <label className="relative block">
@@ -46,7 +48,7 @@ export default function GlossaryPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search terms, e.g. overfitting, token, RAG"
-            className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-800 shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+            className="h-11 w-full rounded-sm border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10"
           />
         </label>
         <p className="mt-2 text-xs text-slate-500" aria-live="polite">
@@ -76,7 +78,7 @@ export default function GlossaryPage() {
               {section.terms.map((term) => (
                 <div
                   key={term.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded-sm border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-300"
                 >
                   <dt className="font-semibold text-slate-900">{term.title}</dt>
                   <dd className="mt-1 text-sm leading-6 text-slate-600">{term.definition}</dd>
@@ -105,6 +107,8 @@ export default function GlossaryPage() {
           />
         </div>
       ) : null}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,10 +1,12 @@
-import { Bot, Brain, Sparkles, type LucideIcon } from 'lucide-react';
+import { Bot, Brain, Code2, Sparkles, Target, type LucideIcon } from 'lucide-react';
 import type { TrackAccent, TrackIcon } from './types';
 
 export const TRACK_ICONS: Record<TrackIcon, LucideIcon> = {
   sparkles: Sparkles,
   brain: Brain,
   bot: Bot,
+  code: Code2,
+  target: Target,
 };
 
 export const TRACK_ACCENTS: Record<
@@ -31,5 +33,12 @@ export const TRACK_ACCENTS: Record<
     text: 'text-cyan-700',
     hoverBorder: 'hover:border-cyan-300',
     soft: 'bg-cyan-50',
+  },
+  lime: {
+    gradient: 'from-lime-500 to-teal-600',
+    badge: 'bg-lime-50 text-lime-800 ring-lime-200',
+    text: 'text-lime-800',
+    hoverBorder: 'hover:border-lime-300',
+    soft: 'bg-lime-50',
   },
 };

@@ -31,7 +31,7 @@ const PRINCIPLES = [
 ];
 
 export default function AboutPage() {
-  usePageTitle('About');
+  usePageTitle('About', 'Why Clayverse exists: free, plain-language AI education in eight languages, with honest empty states and practice over performance.');
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

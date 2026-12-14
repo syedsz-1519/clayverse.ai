@@ -28,6 +28,16 @@ export const trackCatalog: TrackDefinition[] = [
         level: 'Beginner',
         order: 1,
       },
+      {
+        slug: 'ai-in-daily-life',
+        title: { en: 'AI in Daily Life', hi: 'रोज़मर्रा की ज़िंदगी में AI' },
+        description: {
+          en: 'Find the AI already around you: recommendations, search ranking, voice assistants, and the moments where it quietly gets things wrong.',
+          hi: 'आपके आस-पास पहले से मौजूद AI: सुझाव, सर्च रैंकिंग, वॉइस असिस्टेंट और वे मौके जब वह चुपचाप गलत होता है।',
+        },
+        level: 'Beginner',
+        order: 2,
+      },
     ],
   },
   {

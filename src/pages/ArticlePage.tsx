@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -8,9 +8,11 @@ import {
   Clock3,
   Languages,
   List,
+  Bookmark,
+  BookmarkCheck,
 } from 'lucide-react';
 import { useLanguageMultilingual } from '../hooks/useLanguageMultilingual';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageSeo } from '../lib/seo';
 import { LANGUAGE_LABELS } from '../lib/languages';
 import {
   findArticleBySlug,
@@ -94,7 +96,30 @@ function CourseContents({
 
 export default function ArticlePage() {
   const { articleSlug = '' } = useParams();
-  const { lang } = useLanguageMultilingual();
+  const { lang, setLang } = useLanguageMultilingual();
+  const [bookmarked, setBookmarked] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('clayverse_bookmarks') ?? '[]') as string[];
+      setBookmarked(saved.includes(articleSlug));
+    } catch {
+      setBookmarked(false);
+    }
+  }, [articleSlug]);
+
+  const toggleBookmark = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('clayverse_bookmarks') ?? '[]') as string[];
+      const next = saved.includes(articleSlug)
+        ? saved.filter((slug) => slug !== articleSlug)
+        : [...saved, articleSlug];
+      localStorage.setItem('clayverse_bookmarks', JSON.stringify(next));
+      setBookmarked(!saved.includes(articleSlug));
+    } catch {
+      setBookmarked(false);
+    }
+  };
 
   const article = useMemo(() => findArticleBySlug(articleSlug, lang), [articleSlug, lang]);
   const course = useMemo(
@@ -114,7 +139,66 @@ export default function ArticlePage() {
   );
   const headings = useMemo(() => (article ? extractHeadings(article.body) : []), [article]);
 
-  usePageTitle(article ? article.title : 'Article not found');
+  usePageSeo({
+    title: article ? article.title : 'Article not found',
+    description: article?.description,
+    path: article ? `/articles/${article.slug}` : undefined,
+    type: 'article',
+    noIndex: !article,
+    jsonLd:
+      article && course
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: article.title,
+              description: article.description,
+              dateModified: article.updatedAt || undefined,
+              inLanguage: lang === 'ur' ? 'ur' : lang,
+              isAccessibleForFree: true,
+              isPartOf: {
+                '@type': 'Course',
+                name: course.title,
+                provider: {
+                  '@type': 'EducationalOrganization',
+                  name: 'Clayverse AI',
+                  url: 'https://clayverseai.vercel.app',
+                },
+              },
+              author: {
+                '@type': 'Organization',
+                name: 'Clayverse AI',
+                url: 'https://clayverseai.vercel.app',
+              },
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://clayverseai.vercel.app/' },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: 'Tracks',
+                  item: 'https://clayverseai.vercel.app/tracks',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: course.title,
+                  item: `https://clayverseai.vercel.app/courses/${course.slug}`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 4,
+                  name: article.title,
+                  item: `https://clayverseai.vercel.app/articles/${article.slug}`,
+                },
+              ],
+            },
+          ]
+        : undefined,
+  });
 
   if (!article || !course) {
     return (
@@ -219,10 +303,36 @@ export default function ArticlePage() {
               {article.updatedAt ? (
                 <span>Updated {formatDate(article.updatedAt)}</span>
               ) : null}
-              <span className="inline-flex items-center gap-1.5">
+              <label className="relative inline-flex items-center gap-1.5">
                 <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-                {article.isFallback ? 'English fallback' : LANGUAGE_LABELS[lang]}
-              </span>
+                <span className="sr-only">Article language</span>
+                <select
+                  value={lang}
+                  onChange={(event) => setLang(event.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white py-1 pl-2 pr-7 text-xs font-semibold text-slate-600 outline-none focus:border-teal-500"
+                >
+                  {(['en', 'hi', 'te', 'mr', 'ta', 'ur', 'roman_ur', 'hinglish'] as const).map((code) => (
+                    <option key={code} value={code}>{LANGUAGE_LABELS[code]}</option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                onClick={toggleBookmark}
+                aria-pressed={bookmarked}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-semibold transition-colors ${
+                  bookmarked
+                    ? 'border-teal-200 bg-teal-50 text-teal-800'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-800'
+                }`}
+              >
+                {bookmarked ? (
+                  <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {bookmarked ? 'Saved' : 'Save'}
+              </button>
             </div>
 
             {article.isFallback ? (

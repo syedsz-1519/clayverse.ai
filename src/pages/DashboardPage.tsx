@@ -1,11 +1,17 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BarChart3, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageSeo } from '../lib/seo';
 import { EmptyState, PageHeader } from '../components/ui/PageState';
 
 export default function DashboardPage() {
-  usePageTitle('Dashboard');
+  usePageSeo({
+    title: 'Dashboard',
+    description:
+      'Your Clayverse learning dashboard: course progress, reading streaks, bookmarks, and interview history.',
+    path: '/dashboard',
+    noIndex: true,
+  });
   const { user } = useAuth();
 
   return (

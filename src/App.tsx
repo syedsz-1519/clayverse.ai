@@ -5,6 +5,7 @@ import TracksPage from './pages/TracksPage';
 import TrackPage from './pages/TrackPage';
 import CoursePage from './pages/CoursePage';
 import ArticlePage from './pages/ArticlePage';
+import SearchPage from './pages/SearchPage';
 import PracticePage from './pages/PracticePage';
 import GlossaryPage from './pages/GlossaryPage';
 import ResourcesPage from './pages/ResourcesPage';
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="tracks/:trackSlug" element={<TrackPage />} />
         <Route path="courses/:courseSlug" element={<CoursePage />} />
         <Route path="articles/:articleSlug" element={<ArticlePage />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="practice" element={<PracticePage />} />
         <Route path="glossary" element={<GlossaryPage />} />
         <Route path="resources" element={<ResourcesPage />} />

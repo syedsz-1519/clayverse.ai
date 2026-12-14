@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import CommandPalette from '../components/search/CommandPalette';
 import SiteFooter from './SiteFooter';
 import SiteNavbar from './SiteNavbar';
 
@@ -26,6 +27,7 @@ export default function AppShell() {
       </main>
 
       <SiteFooter />
+      <CommandPalette />
     </div>
   );
 }

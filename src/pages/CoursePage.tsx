@@ -9,7 +9,7 @@ import {
   ListChecks,
 } from 'lucide-react';
 import { useLanguageMultilingual } from '../hooks/useLanguageMultilingual';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageSeo } from '../lib/seo';
 import { getCourse, getTrack } from '../lib/content/loader';
 import { EmptyState } from '../components/ui/PageState';
 
@@ -27,7 +27,39 @@ export default function CoursePage() {
     () => (course ? getTrack(course.trackSlug, lang) : null),
     [course, lang],
   );
-  usePageTitle(course ? course.title : 'Course not found');
+
+  usePageSeo({
+    title: course ? course.title : 'Course not found',
+    description: course?.description,
+    path: course ? `/courses/${course.slug}` : undefined,
+    type: 'course',
+    noIndex: !course,
+    jsonLd: course
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Course',
+          name: course.title,
+          description: course.description,
+          inLanguage: lang,
+          isAccessibleForFree: true,
+          provider: {
+            '@type': 'EducationalOrganization',
+            name: 'Clayverse AI',
+            url: 'https://clayverseai.vercel.app',
+          },
+          hasCourseInstance: {
+            '@type': 'CourseInstance',
+            courseMode: 'online',
+            courseWorkload: `PT${Math.max(course.readingMinutes, 1)}M`,
+          },
+          syllabusSections: course.chapters.map((chapter) => ({
+            '@type': 'Syllabus',
+            name: chapter.title,
+            numberOfItems: chapter.articles.length,
+          })),
+        }
+      : undefined,
+  });
 
   const numberedChapters = useMemo(() => {
     if (!course) return [];

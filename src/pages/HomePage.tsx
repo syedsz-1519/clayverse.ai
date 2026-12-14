@@ -25,7 +25,7 @@ const sectionAnimation = {
 };
 
 export default function HomePage() {
-  usePageTitle('Learn AI, one concept at a time');
+  usePageTitle('Learn AI, one concept at a time', 'A free, beginner-safe guide to artificial intelligence: pattern recognition, neural networks, LLMs, prompting, and RAG — without the jargon.');
 
   return (
     <div className="relative overflow-x-hidden bg-brand-cream text-brand-charcoal">

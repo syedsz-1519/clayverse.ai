@@ -53,7 +53,7 @@ const FILTERS: Array<{ value: Resource['type'] | 'all'; label: string }> = [
 type ResourceWithSource = Resource & { sourceLabel: string; topicId: string };
 
 export default function ResourcesPage() {
-  usePageTitle('Learning resources');
+  usePageTitle('Learning resources', 'Curated videos, articles, courses, and documentation that pair with the Clayverse learning tracks.');
   const [filter, setFilter] = useState<Resource['type'] | 'all'>('all');
 
   const resources = useMemo(() => {
