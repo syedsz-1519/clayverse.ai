@@ -7,6 +7,7 @@ import {
   BookOpen,
   BrainCircuit,
   Check,
+  ChevronLeft,
   ChevronRight,
   CircleHelp,
   Globe2,
@@ -275,9 +276,35 @@ export default function HomePage() {
     setLang(language);
   };
 
+  const selectScene = (scene: number) => {
+    if (isSpeaking) {
+      audioEngine.stopSpeaking();
+      setIsSpeaking(false);
+    }
+    setActiveScene(scene);
+  };
+
   return (
     <div className="overflow-hidden bg-[#F7F5F0] text-[#0B1020]">
-      <section className="relative isolate border-b-2 border-[#0B1020]">
+      <nav aria-label="Homepage sections" className="border-b-2 border-[#0B1020] bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+          <Link to="/" className="inline-flex shrink-0 items-center gap-2 rounded-lg text-sm font-black tracking-tight sm:text-base" aria-label="Clayverse home">
+            <ClayLogo size={34} /><span>Clayverse</span>
+          </Link>
+          <div className="order-3 flex w-full items-center gap-x-5 overflow-x-auto whitespace-nowrap pb-1 text-xs font-bold sm:text-sm md:order-none md:w-auto md:pb-0">
+            <a href="#overview" className="text-[#414658] transition-colors hover:text-[#6C5CE7]">Overview</a>
+            <a href="#animated-teacher" className="text-[#414658] transition-colors hover:text-[#6C5CE7]">Meet Clay</a>
+            <a href="#languages" className="text-[#414658] transition-colors hover:text-[#6C5CE7]">Languages</a>
+            <a href="#signup-card" className="text-[#414658] transition-colors hover:text-[#6C5CE7]">Get started</a>
+          </div>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Link to="/login" className="rounded-lg px-2 py-2 text-xs font-extrabold text-[#0B1020] underline decoration-2 underline-offset-4 hover:text-[#6C5CE7] sm:px-3 sm:text-sm">Sign in</Link>
+            <a href="#signup-card" className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0B1020] bg-[#FF7A45] px-3 py-2 text-xs font-extrabold shadow-[2px_2px_0_#0B1020] transition-transform hover:-translate-y-0.5 sm:text-sm">Start free<ArrowRight className="h-3.5 w-3.5" /></a>
+          </div>
+        </div>
+      </nav>
+
+      <section id="overview" className="relative isolate scroll-mt-24 border-b-2 border-[#0B1020]">
         <div className="absolute inset-0 -z-10 opacity-60" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(#D6D1C7 1.2px, transparent 1.2px)', backgroundSize: '20px 20px' }} />
         <div className="absolute -left-36 top-8 -z-10 h-96 w-96 rounded-full bg-[#FF7A45]/10 blur-3xl" aria-hidden="true" />
         <div className="absolute -right-32 bottom-0 -z-10 h-96 w-96 rounded-full bg-[#6C5CE7]/10 blur-3xl" aria-hidden="true" />
@@ -322,7 +349,7 @@ export default function HomePage() {
           <motion.div initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.65, delay: 0.12 }} className="lg:col-span-6">
             <div className="relative mx-auto max-w-[590px]">
               <div className="absolute -right-3 -top-3 z-20 hidden -rotate-3 items-center gap-2 rounded-lg border-2 border-[#0B1020] bg-[#BEFFDD] px-3 py-2 font-mono text-[11px] font-bold shadow-[3px_3px_0_#0B1020] sm:inline-flex"><AudioLines className="h-4 w-4" />VISUAL + AUDIO</div>
-              <div className="rounded-[26px] border-2 border-[#0B1020] bg-white p-4 shadow-[8px_8px_0_#0B1020] sm:p-6">
+              <div id="lesson-preview" className="scroll-mt-24 rounded-[26px] border-2 border-[#0B1020] bg-white p-4 shadow-[8px_8px_0_#0B1020] sm:p-6">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#0B1020] bg-[#FFEDE7]"><Lightbulb className="h-5 w-5 text-[#B94E25]" /></div>
@@ -334,12 +361,21 @@ export default function HomePage() {
                 </div>
                 <p className="mb-4 text-xs leading-5 text-[#414658]">{copy.lessonDescription}</p>
                 <LessonArtwork scene={activeScene} />
-                <div className="mt-4 grid grid-cols-3 gap-2">
-                  {SCENES.map((scene) => (
-                    <button key={scene} type="button" onClick={() => { setActiveScene(scene); if (isSpeaking) { audioEngine.stopSpeaking(); setIsSpeaking(false); } }} aria-pressed={activeScene === scene} className={`min-h-12 rounded-lg border-2 px-2 py-2 text-center text-[11px] font-bold leading-tight transition-all sm:px-3 sm:text-xs ${activeScene === scene ? 'border-[#0B1020] bg-[#0B1020] text-white shadow-[2px_2px_0_#6C5CE7]' : 'border-[#0B1020]/20 bg-white text-[#414658] hover:border-[#0B1020] hover:bg-[#F7F5F0]'}`}>
-                      <span className="mr-1 font-mono opacity-70">0{scene + 1}</span>{copy.scenes[scene]}
-                    </button>
-                  ))}
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 border-[#0B1020]/15 bg-white px-3 py-3">
+                  <button type="button" onClick={() => selectScene(activeScene - 1)} disabled={activeScene === 0} aria-label="Previous lesson scene" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#0B1020] bg-white transition-colors hover:bg-[#F3EEFF] disabled:cursor-not-allowed disabled:opacity-35">
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <div className="flex min-w-0 flex-col items-center gap-2">
+                    <p className="text-center text-xs font-extrabold text-[#414658]">Scene {activeScene + 1} of 3 · {copy.scenes[activeScene]}</p>
+                    <div className="flex items-center gap-2" role="group" aria-label="Choose lesson scene">
+                      {SCENES.map((scene) => (
+                        <button key={scene} type="button" onClick={() => selectScene(scene)} aria-label={`Go to scene ${scene + 1}: ${copy.scenes[scene]}`} aria-pressed={activeScene === scene} className={`h-3 rounded-full transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6C5CE7]/30 ${activeScene === scene ? 'w-7 bg-[#6C5CE7]' : 'w-3 bg-[#D6D1C7] hover:bg-[#9A91CC]'}`} />
+                      ))}
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => selectScene(activeScene + 1)} disabled={activeScene === SCENES.length - 1} aria-label="Next lesson scene" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#0B1020] bg-white transition-colors hover:bg-[#F3EEFF] disabled:cursor-not-allowed disabled:opacity-35">
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
                 </div>
                 <AnimatePresence mode="wait">
                   <motion.div key={`${lang}-${activeScene}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} className="mt-4 flex items-start gap-3 rounded-xl border-2 border-[#0B1020] bg-[#F7F5F0] p-3 sm:p-4">
@@ -355,10 +391,11 @@ export default function HomePage() {
       </section>
 
       <section className="border-b-2 border-[#0B1020] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-3 px-4 py-6 sm:grid-cols-3 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-3 px-4 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
           {[
             { icon: CircleHelp, title: 'Start from zero', detail: 'No tech background or prerequisites.' },
             { icon: MousePointer2, title: 'Learn by exploring', detail: 'Tap through animated ideas, not long lectures.' },
+            { icon: BrainCircuit, title: 'Understand the “why”', detail: 'Everyday examples make big ideas feel simple.' },
             { icon: Globe2, title: 'Keep your language', detail: 'Choose from 8 language options at any time.' },
           ].map((item) => {
             const Icon = item.icon;
@@ -367,7 +404,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="lesson-preview" className="scroll-mt-24 mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-center lg:px-8">
+      <section id="animated-teacher" className="scroll-mt-24 mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-center lg:px-8">
         <div className="lg:col-span-5">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6C5CE7]">A TEACHER, NOT A TEXTBOOK</p>
           <h2 className="mt-3 max-w-lg font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">Meet Clay, your patient AI learning buddy.</h2>
@@ -403,7 +440,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-y-2 border-[#0B1020] bg-[#EFECE4]">
+      <section id="languages" className="scroll-mt-24 border-y-2 border-[#0B1020] bg-[#EFECE4]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6C5CE7]">YOUR LANGUAGE BELONGS HERE</p>
@@ -443,6 +480,34 @@ export default function HomePage() {
               <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-extrabold">Open this path<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
             </Link>;
           })}
+        </div>
+      </section>
+
+      <section id="signup-card" className="scroll-mt-24 border-y-2 border-[#0B1020] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-8">
+          <div>
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6C5CE7]">YOUR NEXT STEP</p>
+            <h2 className="mt-3 max-w-xl font-display text-3xl font-black tracking-tight sm:text-4xl">A friendly first step into AI starts here.</h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-[#414658] sm:text-base">Explore the lessons for free, at your own pace. Sign-in and account creation are being rebuilt, so you can browse everything as a guest today.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <Link to="/articles/what-is-ai" className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#0B1020] bg-[#FF7A45] px-5 py-3 text-sm font-extrabold shadow-[4px_4px_0_#0B1020] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#0B1020]">Start learning free<ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/login" className="text-sm font-extrabold underline decoration-2 underline-offset-4 hover:text-[#6C5CE7]">Sign in</Link>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border-2 border-[#0B1020] bg-[#F7F5F0] p-5 shadow-[5px_5px_0_#0B1020] sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6C5CE7]">ACCOUNT SIGN-UP</p><h3 className="mt-1 text-xl font-extrabold">Create your learning profile</h3></div>
+              <span className="rounded-full border border-[#0B1020]/20 bg-white px-2.5 py-1 text-[10px] font-bold text-[#414658]">Coming soon</span>
+            </div>
+            <p className="mt-3 text-xs leading-5 text-[#414658]">Account creation is temporarily unavailable. This form is a preview only—your details are not collected or sent.</p>
+            <form className="mt-5 space-y-3" aria-label="Account sign-up preview">
+              <label className="block text-xs font-bold text-[#263044]">Your name<input disabled type="text" autoComplete="name" placeholder="e.g. Aanya Sharma" className="mt-1.5 h-11 w-full rounded-lg border-2 border-[#0B1020]/15 bg-white px-3 text-sm font-medium text-[#414658] placeholder:text-[#8A8D98] disabled:cursor-not-allowed disabled:opacity-70" /></label>
+              <label className="block text-xs font-bold text-[#263044]">Email or phone<input disabled type="text" autoComplete="email" placeholder="you@example.com or phone number" className="mt-1.5 h-11 w-full rounded-lg border-2 border-[#0B1020]/15 bg-white px-3 text-sm font-medium text-[#414658] placeholder:text-[#8A8D98] disabled:cursor-not-allowed disabled:opacity-70" /></label>
+              <label className="block text-xs font-bold text-[#263044]">Preferred learning language<select disabled value={lang} className="mt-1.5 h-11 w-full rounded-lg border-2 border-[#0B1020]/15 bg-white px-3 text-sm font-medium text-[#414658] disabled:cursor-not-allowed disabled:opacity-70">{SUPPORTED_LANGUAGES.map((language) => <option key={language} value={language}>{LANGUAGE_LABELS[language]}</option>)}</select></label>
+              <button type="button" disabled className="mt-1 min-h-11 w-full cursor-not-allowed rounded-lg border-2 border-[#0B1020]/15 bg-[#E8E6E0] px-4 text-sm font-extrabold text-[#777A84]">Sign-up is not available yet</button>
+            </form>
+          </div>
         </div>
       </section>
 

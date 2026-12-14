@@ -6,6 +6,7 @@ import SiteNavbar from './SiteNavbar';
 
 export default function AppShell() {
   const { pathname } = useLocation();
+  const isHomePage = pathname === '/';
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -20,9 +21,9 @@ export default function AppShell() {
         Skip to main content
       </a>
 
-      <SiteNavbar />
+      {!isHomePage ? <SiteNavbar /> : null}
 
-      <main id="main-content" className="flex-1 pt-16">
+      <main id="main-content" className={`flex-1 ${isHomePage ? '' : 'pt-16'}`}>
         <Outlet />
       </main>
 
