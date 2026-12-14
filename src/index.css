@@ -4,6 +4,98 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes clayIdleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes clayEyeBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@keyframes clayJump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(5px) scale(1.08, 0.92); }
+  45% { transform: translateY(-16px) scale(0.95, 1.07); }
+  75% { transform: translateY(2px) scale(1.03, 0.96); }
+}
+
+@keyframes claySparkPop {
+  0%, 100% { transform: scale(0.75); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes clayThinkTilt {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-3px); }
+}
+
+@keyframes clayOrbitDot {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes clayTeachWave {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes clayTalkMouth {
+  0%, 100% { transform: scaleY(0.6); }
+  50% { transform: scaleY(1.25); }
+}
+
+@keyframes clayOopsWobble {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-6px) rotate(-4deg); }
+  75% { transform: translateX(6px) rotate(4deg); }
+}
+
+@keyframes claySteamRise {
+  0% { transform: translateY(4px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+
+.clay-anim-idle,
+.clay-anim-blink,
+.clay-anim-jump,
+.clay-anim-spark,
+.clay-anim-think,
+.clay-anim-orbit,
+.clay-anim-wave,
+.clay-anim-talk,
+.clay-anim-oops,
+.clay-anim-steam {
+  transform-box: fill-box;
+}
+
+.clay-anim-idle { animation: clayIdleFloat 2.8s ease-in-out infinite; transform-origin: center; }
+.clay-anim-blink { animation: clayEyeBlink 3.6s ease-in-out infinite; transform-origin: center; }
+.clay-anim-jump { animation: clayJump 1.4s cubic-bezier(0.2, 0, 0, 1) infinite; transform-origin: bottom center; }
+.clay-anim-spark { animation: claySparkPop 1.4s ease-in-out infinite; transform-origin: center; }
+.clay-anim-think { animation: clayThinkTilt 2.6s ease-in-out infinite; transform-origin: bottom center; }
+.clay-anim-orbit { animation: clayOrbitDot 3s linear infinite; transform-origin: center; }
+.clay-anim-wave { animation: clayTeachWave 0.9s ease-in-out infinite; transform-origin: 15% 75%; }
+.clay-anim-talk { animation: clayTalkMouth 0.45s ease-in-out infinite; transform-origin: center; }
+.clay-anim-oops { animation: clayOopsWobble 1.2s ease-in-out infinite; transform-origin: bottom center; }
+.clay-anim-steam { animation: claySteamRise 2.2s ease-in-out infinite; transform-origin: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-anim-idle,
+  .clay-anim-blink,
+  .clay-anim-jump,
+  .clay-anim-spark,
+  .clay-anim-think,
+  .clay-anim-orbit,
+  .clay-anim-wave,
+  .clay-anim-talk,
+  .clay-anim-oops,
+  .clay-anim-steam {
+    animation: none;
+  }
+}
+
 :root {
   /* Clayverse tactile neo-brutalist theme */
   --brand-cream: #F7F5F0;
@@ -65,6 +157,11 @@ body {
 .clay-page {
   background-image: radial-gradient(#D6D1C7 1.2px, transparent 1.2px);
   background-size: 20px 20px;
+}
+
+.clay-demo-dot-grid {
+  background-image: radial-gradient(#D6D1C7 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 h1, h2, h3, h4, h5, h6 {

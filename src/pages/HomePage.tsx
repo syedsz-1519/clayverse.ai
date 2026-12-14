@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   AudioLines,
-  BookOpen,
   BrainCircuit,
   Check,
   ChevronLeft,
@@ -22,6 +21,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import ClayLogo from '../components/ClayLogo';
+import ClayMotionMascot, { type ClayMascotAnimation } from '../components/ClayMotionMascot';
+import ClayStudyMascot from '../components/ClayStudyMascot';
 import { useLanguageMultilingual, SUPPORTED_LANGUAGES, type Language } from '../hooks/useLanguageMultilingual';
 import { LANGUAGE_LABELS } from '../lib/languages';
 import { listTracks } from '../lib/content/loader';
@@ -165,6 +166,30 @@ const HOME_COPY: Partial<Record<Language, HomeCopy>> = {
 
 const SCENES = [0, 1, 2] as const;
 
+type ClayCharacter = 'mood' | 'notebook' | 'network';
+
+const MASCOT_CHOICES: { id: ClayCharacter; name: string; caption: string }[] = [
+  { id: 'mood', name: 'Mood Clay', caption: 'Orange + moods' },
+  { id: 'notebook', name: 'Notebook Clay', caption: 'Ready to learn' },
+  { id: 'network', name: 'Network Clay', caption: 'AI connections' },
+];
+
+const MASCOT_DEMOS: {
+  animation: ClayMascotAnimation;
+  number: string;
+  title: string;
+  timing: string;
+  context: string;
+  background: string;
+}[] = [
+  { animation: 'idle', number: '01', title: 'Idle float', timing: '2.8s loop', context: 'Home hero and helper moments.', background: 'bg-[#F7F5F0] clay-demo-dot-grid' },
+  { animation: 'xp', number: '02', title: '+XP jump', timing: '1.4s bounce', context: 'A quiz win or learning streak.', background: 'bg-[#BEFFDD]' },
+  { animation: 'thinking', number: '03', title: 'Thinking', timing: '3s orbit', context: 'Hints and interview questions.', background: 'bg-[#F3EEFF]' },
+  { animation: 'teaching', number: '04', title: 'Teaching', timing: '0.9s wave', context: 'Lessons and onboarding.', background: 'bg-[#FFEDE7]' },
+  { animation: 'oops', number: '05', title: 'Try again', timing: '1.2s wobble', context: 'Kind feedback after a wrong answer.', background: 'bg-[#F7F5F0] clay-demo-dot-grid' },
+  { animation: 'chai', number: '06', title: 'Chai break', timing: '2.2s steam', context: 'Rest moments and empty states.', background: 'bg-[#F7F5F0] clay-demo-dot-grid' },
+];
+
 function LessonArtwork({ scene }: { scene: number }) {
   return (
     <div className="relative flex min-h-[310px] items-center justify-center overflow-hidden rounded-[22px] border-2 border-[#0B1020] bg-[#F7F5F0] px-4 py-8 sm:min-h-[360px] sm:px-8">
@@ -249,7 +274,9 @@ export default function HomePage() {
   const { lang, setLang } = useLanguageMultilingual();
   const [activeScene, setActiveScene] = useState(0);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [selectedMascot, setSelectedMascot] = useState<ClayCharacter>('notebook');
   const copy = HOME_COPY[lang] ?? HOME_COPY.en!;
+  const selectedMascotName = MASCOT_CHOICES.find((mascot) => mascot.id === selectedMascot)?.name ?? 'Clay';
   const tracks = useMemo(() => listTracks(lang), [lang]);
 
   usePageTitle(
@@ -424,17 +451,50 @@ export default function HomePage() {
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#6C5CE7]/20 blur-3xl" aria-hidden="true" />
             <div className="relative grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
               <div><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#BEFFDD]">The Clayverse way</span><h3 className="mt-4 max-w-md text-2xl font-extrabold leading-tight sm:text-3xl">From “What is AI?” to “I get it.”</h3><p className="mt-3 max-w-md text-sm leading-6 text-white/70">The lesson is right here on the page — with pictures, motion, and a quick check when you’re ready. No video-link detour required.</p></div>
-              <motion.div animate={{ y: [0, -7, 0], rotate: [0, 2, 0] }} transition={{ duration: 4, repeat: Infinity }} className="mx-auto flex h-32 w-32 items-center justify-center rounded-[28px] border-2 border-white/20 bg-white/10 sm:mx-0 sm:h-40 sm:w-40"><ClayLogo size={108} /></motion.div>
+              <motion.button type="button" onClick={toggleNarration} aria-pressed={isSpeaking} aria-label={isSpeaking ? 'Stop Clay narration' : `Listen to ${selectedMascotName} explain this scene`} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} animate={{ y: [0, -7, 0], rotate: [0, 1, 0] }} transition={{ duration: 4, repeat: Infinity }} className="mx-auto block h-32 w-32 overflow-hidden rounded-[24px] border-2 border-white/20 bg-[#F7F5F0] shadow-[0_8px_24px_rgba(0,0,0,0.2)] outline-none focus-visible:ring-4 focus-visible:ring-[#BEFFDD]/70 sm:mx-0 sm:h-40 sm:w-40">
+                {selectedMascot === 'mood' ? <ClayMotionMascot animation={isSpeaking ? 'teaching' : 'idle'} size={160} className="h-full w-full" /> : null}
+                {selectedMascot === 'notebook' ? <ClayStudyMascot size={160} isSpeaking={isSpeaking} className="h-full w-full" /> : null}
+                {selectedMascot === 'network' ? <ClayLogo size={136} className="mx-auto" /> : null}
+              </motion.button>
             </div>
-            <div className="relative mt-7 grid gap-2 sm:grid-cols-3">
-              {[
-                { icon: BookOpen, number: '01', title: 'See an example', text: 'Start with something familiar.' },
-                { icon: BrainCircuit, number: '02', title: 'Find the idea', text: 'Notice the pattern together.' },
-                { icon: Sparkles, number: '03', title: 'Try it yourself', text: 'Make a guess and see why.' },
-              ].map((step) => {
-                const Icon = step.icon;
-                return <div key={step.number} className="rounded-xl border border-white/15 bg-white/[0.06] p-4"><div className="flex items-center justify-between"><span className="font-mono text-xs text-[#BEFFDD]">{step.number}</span><Icon className="h-4 w-4 text-[#FFB547]" /></div><h4 className="mt-4 text-sm font-extrabold">{step.title}</h4><p className="mt-1 text-xs leading-5 text-white/65">{step.text}</p></div>;
-              })}
+            <div className="relative mt-5">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#BEFFDD]">Choose your Clay</h4>
+                <span className="text-[10px] text-white/55">{selectedMascotName} selected</span>
+              </div>
+              <div role="group" aria-label="Select a Clay mascot" className="grid grid-cols-3 gap-2">
+                {MASCOT_CHOICES.map((mascot) => (
+                  <button key={mascot.id} type="button" onClick={() => setSelectedMascot(mascot.id)} aria-pressed={selectedMascot === mascot.id} className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl border-2 p-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#BEFFDD]/60 ${selectedMascot === mascot.id ? 'border-[#BEFFDD] bg-[#BEFFDD]/15 text-white' : 'border-white/15 bg-white/[0.04] text-white/75 hover:border-white/40 hover:bg-white/10'}`}>
+                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-[#0B1020]/20 bg-[#F7F5F0]">
+                      {mascot.id === 'mood' ? <ClayMotionMascot animation="idle" size={48} className="h-full w-full" /> : null}
+                      {mascot.id === 'notebook' ? <ClayStudyMascot size={48} className="h-full w-full" /> : null}
+                      {mascot.id === 'network' ? <ClayLogo size={46} /> : null}
+                    </span>
+                    <span className="text-[10px] font-extrabold leading-tight sm:text-xs">{mascot.name}</span>
+                    <span className="hidden text-[9px] leading-tight text-white/55 sm:block">{mascot.caption}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="relative mt-7">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#BEFFDD]">Six little moods</p><h4 className="mt-1 text-lg font-extrabold">Clay reacts as you learn.</h4></div>
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[10px] text-white/70">SVG motion · reduced-motion friendly</span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                {MASCOT_DEMOS.map((demo) => (
+                  <article key={demo.animation} className="rounded-xl border-2 border-white/15 bg-white/[0.06] p-3">
+                    <div className={`flex h-28 items-center justify-center overflow-hidden rounded-lg border-2 border-[#0B1020] ${demo.background}`}>
+                      <ClayMotionMascot animation={demo.animation} size={104} />
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-bold text-[#BEFFDD]">{demo.number} · {demo.title}</span>
+                      <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] text-white/65">{demo.timing}</span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-4 text-white/70">{demo.context}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </div>
