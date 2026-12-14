@@ -1,14 +1,14 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Professional White Theme - Designer's Choice */
-  --brand-cream: #FFFFFF;
-  --brand-sand: #FAFAFA;
-  --brand-amber: #FF6B35; 
+  /* Clayverse tactile neo-brutalist theme */
+  --brand-cream: #F7F5F0;
+  --brand-sand: #EFECE4;
+  --brand-amber: #FF7A45; 
   --brand-amber-dark: #E8553E;
   --brand-amber-light: #FFE5DD;
   --brand-slate: #475569; 
@@ -39,15 +39,15 @@
 }
 
 [data-theme="sand"] {
-  --brand-cream: #FFFFFF;
-  --brand-sand: #FAFAFA;
-  --brand-amber: #FF6B35; 
-  --brand-amber-dark: #E8553E;
-  --brand-amber-light: #FFE5DD;
-  --brand-slate: #475569; 
-  --brand-slate-light: #F8FAFC;
-  --brand-charcoal: #0F172A; 
-  --brand-muted: #64748B;
+  --brand-cream: #F7F5F0;
+  --brand-sand: #EFECE4;
+  --brand-amber: #FF7A45; 
+  --brand-amber-dark: #D95520;
+  --brand-amber-light: #FFEDE7;
+  --brand-slate: #414658; 
+  --brand-slate-light: #EFECE4;
+  --brand-charcoal: #0B1020; 
+  --brand-muted: #414658;
 }
 
 /* Professional Base Styles */
@@ -57,14 +57,24 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: #FFFFFF;
+  font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Nastaliq Urdu', sans-serif;
+  background-color: #F7F5F0;
+  background-image: radial-gradient(#D6D1C7 1px, transparent 1px);
+  background-size: 20px 20px;
   color: var(--brand-charcoal);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Sora', sans-serif;
+  font-family: 'Space Grotesk', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Nastaliq Urdu', sans-serif;
   letter-spacing: -0.02em;
+}
+
+.font-mono, code, pre, kbd {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+:where(.bg-white, [class*="bg-white/"]) {
+  border-radius: inherit;
 }
 
 /* Custom Scrollbar */

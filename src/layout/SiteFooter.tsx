@@ -31,7 +31,7 @@ const COLUMNS = [
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50/80">
+    <footer className="border-t-2 border-[#0B1020] bg-[#FFFFFF]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-12 lg:px-8">
         <div className="md:col-span-5">
           <Link to="/" className="inline-flex items-center gap-2.5">
@@ -46,12 +46,12 @@ export default function SiteFooter() {
             out of patience.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">
-              <Sparkles className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0B1020] bg-[#FFEDE7] px-3 py-1 text-[#5B1B00] shadow-[2px_2px_0_#0B1020]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Free and open source
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">
-              <BookOpen className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0B1020] bg-[#F3EEFF] px-3 py-1 text-[#2900A0] shadow-[2px_2px_0_#0B1020]">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               8 languages
             </span>
           </div>

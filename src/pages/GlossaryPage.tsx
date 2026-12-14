@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { roadmapSections } from '../data/roadmapTerms';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { EmptyState, PageHeader } from '../components/ui/PageState';
 
 export default function GlossaryPage() {
   usePageTitle('AI glossary', 'Plain-language definitions for AI, machine learning, deep learning, LLM, and RAG terms — searchable in one place.');
@@ -11,14 +10,11 @@ export default function GlossaryPage() {
   const sections = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return roadmapSections;
-
     return roadmapSections
       .map((section) => ({
         ...section,
-        terms: section.terms.filter(
-          (term) =>
-            term.title.toLowerCase().includes(needle) ||
-            term.definition.toLowerCase().includes(needle),
+        terms: section.terms.filter((term) =>
+          term.title.toLowerCase().includes(needle) || term.definition.toLowerCase().includes(needle),
         ),
       }))
       .filter((section) => section.terms.length > 0);
@@ -27,87 +23,100 @@ export default function GlossaryPage() {
   const termCount = sections.reduce((total, section) => total + section.terms.length, 0);
 
   return (
-    <div className="mx-auto max-w-[1400px] px-3 py-8 sm:px-5 lg:px-7">
-      <div className="overflow-hidden rounded-sm border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-5 sm:px-7">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Reference library</p>
-          <h1 className="mt-1.5 font-display text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">AI glossary</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Plain-language definitions for the terms that show up in every AI conversation. Search by word or by the idea you are trying to remember.</p>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <header className="rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020] sm:p-7">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#414658]">$ zero-jargon glossary</p>
+            <h1 className="mt-2 text-[32px] font-bold leading-[38px] tracking-[-0.02em] text-[#0B1020] sm:text-[44px] sm:leading-[52px]">
+              Speak AI clearly
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#414658]">
+              Short definitions, friendly examples, and no unexplained alphabet soup.
+            </p>
+          </div>
+
+          <label className="relative block w-full lg:w-[420px]">
+            <span className="sr-only">Search glossary terms</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#414658]" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search 'overfitting', 'token', 'RAG'..."
+              className="h-12 w-full rounded-md border-2 border-[#0B1020] bg-[#F7F5F0] pl-12 pr-4 text-sm text-[#0B1020] outline-none placeholder:text-[#414658] focus:ring-2 focus:ring-[#6C5CE7]"
+            />
+          </label>
         </div>
-        <div className="p-4 sm:p-6">
-
-      <div className="mt-8 max-w-xl">
-        <label className="relative block">
-          <span className="sr-only">Search glossary terms</span>
-          <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search terms, e.g. overfitting, token, RAG"
-            className="h-11 w-full rounded-sm border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10"
-          />
-        </label>
-        <p className="mt-2 text-xs text-slate-500" aria-live="polite">
-          {termCount} {termCount === 1 ? 'term' : 'terms'} shown
-          {query ? ` for “${query}”` : ' across the roadmap'}
+        <p className="mt-3 font-mono text-xs text-[#414658]" aria-live="polite">
+          // {termCount} {termCount === 1 ? 'term' : 'terms'} shown
         </p>
-      </div>
+      </header>
 
-      <div className="mt-10 space-y-10">
-        {sections.map((section) => (
-          <section key={section.id} aria-labelledby={`glossary-${section.id}`}>
-            <div className="flex flex-wrap items-baseline gap-3">
-              <span className="font-mono text-xs font-bold text-teal-600">{section.number}</span>
-              <h2
-                id={`glossary-${section.id}`}
-                className="font-display text-xl font-bold tracking-tight text-slate-950"
-              >
-                {section.title}
-              </h2>
-              <span className="text-xs text-slate-400">
-                {section.terms.length} {section.terms.length === 1 ? 'term' : 'terms'}
-              </span>
-            </div>
-            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">{section.subtitle}</p>
-
-            <dl className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {section.terms.map((term) => (
-                <div
-                  key={term.title}
-                  className="rounded-sm border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-300"
-                >
-                  <dt className="font-semibold text-slate-900">{term.title}</dt>
-                  <dd className="mt-1 text-sm leading-6 text-slate-600">{term.definition}</dd>
-                </div>
+      <div className="mt-6 grid gap-5 lg:grid-cols-12">
+        <aside className="lg:col-span-3">
+          <nav className="sticky top-20 rounded-lg border-2 border-[#0B1020] bg-white p-4 shadow-[4px_4px_0_#0B1020]">
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#414658]">Jump to</p>
+            <ul className="mt-3 space-y-1">
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <a
+                    href={`#glossary-${section.id}`}
+                    className="flex items-center justify-between rounded-sm px-2 py-2 text-sm font-semibold text-[#414658] hover:bg-[#FFEDE7] hover:text-[#0B1020]"
+                  >
+                    <span>{section.title}</span>
+                    <span className="font-mono text-xs">{section.terms.length}</span>
+                  </a>
+                </li>
               ))}
-            </dl>
-          </section>
-        ))}
-      </div>
+            </ul>
+          </nav>
+        </aside>
 
-      {sections.length === 0 ? (
-        <div className="mt-10">
-          <EmptyState
-            icon={<Search className="h-6 w-6" aria-hidden="true" />}
-            title="No matching terms"
-            description="Try a shorter word or a different spelling. You can also clear the search to browse the full glossary."
-            action={
+        <main className="space-y-6 lg:col-span-9">
+          {sections.map((section) => (
+            <section
+              key={section.id}
+              id={`glossary-${section.id}`}
+              className="scroll-mt-24 rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020]"
+            >
+              <div className="flex items-baseline gap-3 border-b-2 border-[#EFECE4] pb-3">
+                <span className="font-mono text-sm font-bold text-[#FF7A45]">{section.number}</span>
+                <h2 className="text-xl font-bold text-[#0B1020]">{section.title}</h2>
+                <span className="font-mono text-xs text-[#414658]">{section.terms.length} terms</span>
+              </div>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-[#414658]">{section.subtitle}</p>
+
+              <dl className="mt-4 grid gap-3 md:grid-cols-2">
+                {section.terms.map((term) => (
+                  <div
+                    key={term.title}
+                    className="rounded-md border-2 border-[#0B1020] bg-[#F7F5F0] p-4 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+                  >
+                    <dt className="text-sm font-bold text-[#0B1020]">{term.title}</dt>
+                    <dd className="mt-1 text-sm leading-6 text-[#414658]">{term.definition}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+
+          {sections.length === 0 ? (
+            <div className="rounded-lg border-2 border-dashed border-[#0B1020] bg-white px-6 py-12 text-center">
+              <p className="text-lg font-bold">No matching terms</p>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#414658]">
+                Try a shorter word or a different spelling.
+              </p>
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-800"
+                className="mt-5 rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-4 py-2 text-sm font-bold shadow-[3px_3px_0_#0B1020]"
               >
                 Clear search
               </button>
-            }
-          />
-        </div>
-      ) : null}
-        </div>
+            </div>
+          ) : null}
+        </main>
       </div>
     </div>
   );

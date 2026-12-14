@@ -8,6 +8,7 @@ import {
   Clock3,
   Languages,
   List,
+  Share2,
   Bookmark,
   BookmarkCheck,
 } from 'lucide-react';
@@ -107,6 +108,18 @@ export default function ArticlePage() {
       setBookmarked(false);
     }
   }, [articleSlug]);
+
+  const shareArticle = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: article?.title, text: article?.description, url: window.location.href });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(window.location.href);
+      }
+    } catch {
+      // User cancelled the native share sheet.
+    }
+  };
 
   const toggleBookmark = () => {
     try {
@@ -254,9 +267,9 @@ export default function ArticlePage() {
         </ol>
       </nav>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_220px]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_220px]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="sticky top-24 rounded-lg border-2 border-[#0B1020] bg-white p-4 shadow-[4px_4px_0_#0B1020]">
             <p className="px-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
               Course contents
             </p>
@@ -272,7 +285,28 @@ export default function ArticlePage() {
             </summary>
             <CourseContents course={course} currentSlug={article.slug} />
           </details>
-          <header className="border-b border-slate-200 pb-6">
+          <div
+            role="tablist"
+            aria-label="Article language"
+            className="mb-4 flex flex-wrap gap-2 rounded-lg border-2 border-[#0B1020] bg-white p-2 shadow-[4px_4px_0_#0B1020]"
+          >
+            {(['en', 'hi', 'te', 'mr', 'ta', 'ur', 'roman_ur', 'hinglish'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                role="tab"
+                aria-selected={lang === code}
+                onClick={() => setLang(code)}
+                className={`rounded-full border-2 border-[#0B1020] px-3 py-1.5 text-xs font-bold transition-transform active:translate-x-0.5 active:translate-y-0.5 ${
+                  lang === code ? 'bg-[#0B1020] text-white' : 'bg-white text-[#0B1020] hover:bg-[#F7F5F0]'
+                }`}
+              >
+                {LANGUAGE_LABELS[code]}
+              </button>
+            ))}
+          </div>
+
+          <header className="rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020] sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-700 ring-1 ring-teal-200">
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -303,19 +337,6 @@ export default function ArticlePage() {
               {article.updatedAt ? (
                 <span>Updated {formatDate(article.updatedAt)}</span>
               ) : null}
-              <label className="relative inline-flex items-center gap-1.5">
-                <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="sr-only">Article language</span>
-                <select
-                  value={lang}
-                  onChange={(event) => setLang(event.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white py-1 pl-2 pr-7 text-xs font-semibold text-slate-600 outline-none focus:border-teal-500"
-                >
-                  {(['en', 'hi', 'te', 'mr', 'ta', 'ur', 'roman_ur', 'hinglish'] as const).map((code) => (
-                    <option key={code} value={code}>{LANGUAGE_LABELS[code]}</option>
-                  ))}
-                </select>
-              </label>
               <button
                 type="button"
                 onClick={toggleBookmark}
@@ -332,6 +353,14 @@ export default function ArticlePage() {
                   <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 {bookmarked ? 'Saved' : 'Save'}
+              </button>
+              <button
+                type="button"
+                onClick={shareArticle}
+                className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#0B1020] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0B1020] shadow-[2px_2px_0_#0B1020] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#0B1020]"
+              >
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Share
               </button>
             </div>
 
@@ -373,7 +402,7 @@ export default function ArticlePage() {
             {neighbors.previous ? (
               <Link
                 to={`/articles/${neighbors.previous.slug}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-300 hover:bg-teal-50/30"
+                className="group rounded-lg border-2 border-[#0B1020] bg-white p-4 shadow-[3px_3px_0_#0B1020] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
               >
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -390,7 +419,7 @@ export default function ArticlePage() {
             {neighbors.next ? (
               <Link
                 to={`/articles/${neighbors.next.slug}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-4 text-right transition-colors hover:border-teal-300 hover:bg-teal-50/30 sm:col-start-2"
+                className="group rounded-lg border-2 border-[#0B1020] bg-[#FF7A45] p-4 text-right shadow-[3px_3px_0_#0B1020] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 sm:col-start-2"
               >
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                   Next
@@ -406,13 +435,13 @@ export default function ArticlePage() {
 
         <aside className="hidden xl:block">
           {headings.length > 0 ? (
-            <div className="sticky top-24">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <div className="sticky top-24 rounded-lg border-2 border-[#0B1020] bg-white p-4 shadow-[4px_4px_0_#0B1020]">
+              <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#414658]">
                 <List className="h-3.5 w-3.5" aria-hidden="true" />
                 On this page
               </p>
               <nav aria-label="Table of contents" className="mt-3">
-                <ul className="space-y-2 border-l border-slate-200">
+                <ul className="space-y-1 border-l-2 border-[#EFECE4]">
                   {headings.map((heading) => (
                     <li key={heading.id} className={heading.level === 3 ? 'pl-7' : 'pl-4'}>
                       <a

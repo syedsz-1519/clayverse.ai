@@ -106,8 +106,8 @@ export default function SiteNavbar() {
         transition={{ type: 'spring', stiffness: 220, damping: 28 }}
         className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
           isScrolled
-            ? 'border-slate-200 bg-white/98 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.55)] backdrop-blur-xl'
-            : 'border-slate-200/90 bg-white/95 backdrop-blur-xl'
+            ? 'border-[#0B1020] bg-[#FFFFFF]/95 shadow-[0_4px_0_#0B1020] backdrop-blur-xl'
+            : 'border-[#0B1020] bg-[#FFFFFF]/95 backdrop-blur-xl'
         }`}
       >
         <nav
@@ -141,8 +141,8 @@ export default function SiteNavbar() {
                   className={({ isActive }) =>
                     `relative inline-flex h-14 items-center gap-1.5 px-3.5 text-[13px] font-bold transition-colors ${
                       isActive
-                        ? 'text-emerald-700 after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-emerald-600'
-                        : 'text-slate-600 hover:text-slate-950'
+                        ? 'text-[#0B1020] after:absolute after:inset-x-2 after:bottom-0 after:h-[4px] after:rounded-t-full after:bg-[#FF7A45]'
+                        : 'text-[#414658] hover:text-[#0B1020]'
                     }`
                   }
                 >

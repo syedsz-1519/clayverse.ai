@@ -1,129 +1,99 @@
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Bot,
-  BrainCircuit,
-  Code2,
-  FileText,
-  MessagesSquare,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, BrainCircuit, Code2, FileText, MessagesSquare, ShieldCheck, Sparkles } from 'lucide-react';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { PageHeader } from '../components/ui/PageState';
+import ClayAvatar from '../components/ClayAvatar';
 
 const MODES = [
-  {
-    icon: BrainCircuit,
-    title: 'Technical Q&A',
-    description:
-      'Concept questions on ML theory, LLMs, RAG, and prompting, with adaptive follow-ups based on your answer.',
-  },
-  {
-    icon: Code2,
-    title: 'Coding round',
-    description:
-      'DSA and ML-flavoured coding prompts. Explain your approach first, then discuss complexity and edge cases.',
-  },
-  {
-    icon: MessagesSquare,
-    title: 'HR & behavioural',
-    description:
-      'STAR-method coaching for teamwork, conflict, ownership, and ambiguous projects — with a model answer after each response.',
-  },
-  {
-    icon: FileText,
-    title: 'Resume deep dive',
-    description:
-      'Paste your resume text and Clay asks about the projects, metrics, and decisions you actually listed.',
-  },
+  { icon: BrainCircuit, title: 'Technical Q&A', description: 'Concept questions on ML theory, LLMs, RAG, and prompting.', soft: 'bg-[#F3EEFF]' },
+  { icon: Code2, title: 'Coding round', description: 'Explain approach, complexity, edge cases, and tradeoffs.', soft: 'bg-[#BEFFDD]' },
+  { icon: MessagesSquare, title: 'HR & behavioural', description: 'STAR-method coaching for teamwork and ambiguous projects.', soft: 'bg-[#FFEDE7]' },
+  { icon: FileText, title: 'Resume deep dive', description: 'Clay asks about the projects and decisions you actually listed.', soft: 'bg-[#FFB547]/30' },
 ];
 
 export default function InterviewPage() {
-  usePageTitle('Clay mock interviewer', 'Practise technical, coding, HR, and resume interviews with Clay — a patient AI coach that gives feedback after every answer.');
+  usePageTitle('Clay mock interviewer', 'Practise technical, coding, HR, and resume interviews with Clay — a patient AI coach.');
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-teal-100 bg-gradient-to-br from-teal-50 via-emerald-50/60 to-cyan-50 p-6 sm:p-10">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-teal-700 ring-1 ring-teal-200">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Flagship feature
-            </p>
-            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-              Practise interviews with Clay
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-slate-700 sm:text-base">
-              Clay is the patient interviewer who asks one question at a time, listens to your
-              answer, and tells you exactly what was missing. Choose a role, a difficulty, and a
-              round — then rehearse until the real interview feels routine.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link
-                to="/tracks"
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
-              >
-                Build the fundamentals first
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-900">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                Voice answers are optional
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <section className="grid items-center gap-6 rounded-lg border-2 border-[#0B1020] bg-[#F3EEFF] p-5 shadow-[4px_4px_0_#0B1020] sm:p-8 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B1020] bg-white px-3 py-1 font-mono text-xs font-bold text-[#2900A0]">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            // mock interview lab
+          </div>
+          <h1 className="mt-4 text-[32px] font-bold leading-[38px] tracking-[-0.02em] text-[#0B1020] sm:text-[44px] sm:leading-[52px]">
+            Practise with Clay
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#414658] sm:text-base">
+            Choose a role and round. Clay asks one question at a time, listens to your answer, and tells you exactly what was missing.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-5 py-3 text-sm font-bold text-[#0B1020] shadow-[3px_3px_0_#0B1020] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#0B1020]"
+            >
+              Start interview
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span className="inline-flex items-center gap-2 rounded-md border-2 border-[#0B1020] bg-white px-4 py-3 text-xs font-bold">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Voice answers are optional
+            </span>
+          </div>
+        </div>
+
+        <div className="flex justify-center lg:col-span-4">
+          <div className="flex h-32 w-32 items-center justify-center rounded-full border-2 border-[#0B1020] bg-white shadow-[6px_6px_0_#0B1020]">
+            <ClayAvatar size={80} />
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {MODES.map((mode) => {
+          const Icon = mode.icon;
+          return (
+            <article key={mode.title} className="rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5">
+              <span className={`flex h-11 w-11 items-center justify-center rounded-md border-2 border-[#0B1020] ${mode.soft}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
+              <h2 className="mt-4 text-base font-bold">{mode.title}</h2>
+              <p className="mt-1 text-sm leading-6 text-[#414658]">{mode.description}</p>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="mt-6 rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020]">
+        <div className="grid gap-5 md:grid-cols-12">
+          <div className="md:col-span-8">
+            <p className="font-mono text-xs uppercase text-[#414658]">Session setup</p>
+            <h2 className="mt-1 text-xl font-bold">Before you begin</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              {['AI Engineer', 'Data Scientist', 'ML Systems'].map((role) => (
+                <button key={role} type="button" className="rounded-md border-2 border-[#0B1020] bg-[#F7F5F0] px-3 py-3 text-left text-sm font-bold hover:bg-[#FFEDE7]">
+                  {role}
+                </button>
+              ))}
             </div>
           </div>
-
-          <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-white/80 shadow-lg ring-1 ring-teal-200">
-            <Bot className="h-14 w-14 text-teal-700" aria-hidden="true" />
-          </div>
+          <aside className="rounded-lg border-2 border-[#0B1020] bg-[#BEFFDD] p-4 md:col-span-4">
+            <p className="font-mono text-xs text-[#003825]">// preparation status</p>
+            <p className="mt-2 text-sm font-bold text-[#003825]">Backend integration is the next milestone.</p>
+            <p className="mt-1 text-xs leading-5 text-[#003825]">Use tracks and Arena until server-side interview sessions are secured.</p>
+          </aside>
         </div>
-      </div>
+      </section>
 
-      <div className="mt-10">
-        <h2 className="font-display text-xl font-bold text-slate-950">Four rounds, one coach</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {MODES.map((mode) => {
-            const Icon = mode.icon;
-            return (
-              <article
-                key={mode.title}
-                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-3 font-semibold text-slate-900">{mode.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-slate-600">{mode.description}</p>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6">
-        <h2 className="font-display text-lg font-bold text-slate-950">Where this stands</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          The interviewer UI and question bank already exist in the codebase. The live version is
-          waiting on the secured backend: server-side LLM calls, validated scorecards, and saved
-          history. Until then, use the tracks to build the knowledge Clay will test.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            to="/practice"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-800"
-          >
-            See practice plans
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-800"
-          >
-            Dashboard
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/practice" className="inline-flex items-center gap-2 rounded-md border-2 border-[#0B1020] bg-white px-4 py-2.5 text-sm font-bold shadow-[3px_3px_0_#0B1020]">
+          See AI Arena
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <Link to="/dashboard" className="inline-flex items-center gap-2 rounded-md border-2 border-[#0B1020] bg-[#F7F5F0] px-4 py-2.5 text-sm font-bold">
+          Dashboard
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );
