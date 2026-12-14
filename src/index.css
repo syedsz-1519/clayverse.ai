@@ -59,9 +59,12 @@
 body {
   font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Nastaliq Urdu', sans-serif;
   background-color: #F7F5F0;
-  background-image: radial-gradient(#D6D1C7 1px, transparent 1px);
-  background-size: 20px 20px;
   color: var(--brand-charcoal);
+}
+
+.clay-page {
+  background-image: radial-gradient(#D6D1C7 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
 }
 
 h1, h2, h3, h4, h5, h6 {

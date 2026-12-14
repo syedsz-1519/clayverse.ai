@@ -78,7 +78,7 @@ function CourseContents({
                       aria-current={isCurrent ? 'page' : undefined}
                       className={`block rounded-xl px-2 py-1.5 text-sm transition-colors ${
                         isCurrent
-                          ? 'bg-teal-50 font-semibold text-teal-800'
+                          ? 'border-2 border-[#0B1020] bg-[#FFEDE7] font-bold text-[#0B1020]'
                           : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                       }`}
                     >
@@ -222,7 +222,7 @@ export default function ArticlePage() {
           action={
             <Link
               to="/tracks"
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+              className="inline-flex items-center gap-2 rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-4 py-2.5 text-sm font-bold text-[#0B1020] shadow-[3px_3px_0_#0B1020]"
             >
               Browse tracks
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -278,7 +278,7 @@ export default function ArticlePage() {
         </aside>
 
         <article aria-labelledby="article-title" className="min-w-0">
-          <details className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:hidden">
+          <details className="mb-5 rounded-lg border-2 border-[#0B1020] bg-white p-4 shadow-[4px_4px_0_#0B1020] lg:hidden">
             <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
               <BookOpen className="h-4 w-4 text-teal-600" aria-hidden="true" />
               Course contents
@@ -308,7 +308,7 @@ export default function ArticlePage() {
 
           <header className="rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020] sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-700 ring-1 ring-teal-200">
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#0B1020] bg-[#FFEDE7] px-2.5 py-1 font-mono text-[11px] font-bold text-[#5B1B00]">
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 {course.title}
               </span>
@@ -343,8 +343,8 @@ export default function ArticlePage() {
                 aria-pressed={bookmarked}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-semibold transition-colors ${
                   bookmarked
-                    ? 'border-teal-200 bg-teal-50 text-teal-800'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-800'
+                    ? 'border-[#0B1020] bg-[#BEFFDD] text-[#003825]'
+                    : 'border-[#0B1020] bg-white text-[#0B1020] hover:bg-[#FFEDE7]'
                 }`}
               >
                 {bookmarked ? (
@@ -373,7 +373,7 @@ export default function ArticlePage() {
           </header>
 
           {headings.length > 0 ? (
-            <details className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 xl:hidden">
+            <details className="mt-5 rounded-lg border-2 border-[#0B1020] bg-white px-4 py-3 shadow-[3px_3px_0_#0B1020] xl:hidden">
               <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
                 <List className="h-4 w-4 text-teal-600" aria-hidden="true" />
                 On this page

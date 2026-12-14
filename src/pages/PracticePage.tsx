@@ -24,6 +24,7 @@ const ARENA_CARDS = [
 export default function PracticePage() {
   usePageTitle('AI Arena', 'Practice AI and machine learning concepts with short interactive quizzes and instant XP feedback.');
   const [started, setStarted] = useState(false);
+  const [finished, setFinished] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
 
   const questions = useMemo(() => {
@@ -31,9 +32,39 @@ export default function PracticePage() {
     return firstModule?.sections?.flatMap((section) => section.questions).slice(0, 10) ?? [];
   }, []);
 
+  if (finished) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-2xl items-center justify-center px-4 py-10">
+        <section className="relative w-full rounded-xl border-2 border-[#0B1020] bg-white p-6 text-center shadow-[4px_4px_0_#0B1020] sm:p-8">
+          <div className="flex justify-between px-4 text-xl" aria-hidden="true">
+            <span className="rotate-12 text-[#FF7A45]">◆</span><span className="text-[#6C5CE7]">●</span><span className="-rotate-12 text-[#2EE6A6]">■</span><span className="text-[#FF7A45]">●</span><span className="rotate-45 text-[#6C5CE7]">◆</span>
+          </div>
+          <div className="mx-auto mt-5 flex h-20 w-20 items-center justify-center rounded-full border-[8px] border-[#2EE6A6] border-r-[#EFECE4]">
+            <span className="font-mono text-2xl font-bold">80%</span>
+          </div>
+          <p className="mt-5 font-mono text-xs text-[#414658]">// AI ARENA COMPLETE</p>
+          <h1 className="mt-2 text-[32px] font-bold leading-[38px]">Arena cleared!</h1>
+          <p className="mt-2 text-sm leading-6 text-[#414658]">8 correct · 2 missed · 150 XP earned</p>
+          <div className="mt-6 grid grid-cols-3 gap-2">
+            <div className="rounded-md border-2 border-[#0B1020] bg-[#F7F5F0] p-3"><p className="font-mono text-xl font-bold">8/10</p><p className="text-xs text-[#414658]">Score</p></div>
+            <div className="rounded-md border-2 border-[#0B1020] bg-[#BEFFDD] p-3"><p className="font-mono text-xl font-bold">02:14</p><p className="text-xs text-[#414658]">Time</p></div>
+            <div className="rounded-md border-2 border-[#0B1020] bg-[#F3EEFF] p-3"><p className="font-mono text-xl font-bold">+150</p><p className="text-xs text-[#414658]">XP</p></div>
+          </div>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={() => { setFinished(false); setStarted(false); setSelected(null); }} className="flex-1 rounded-md border-2 border-[#0B1020] bg-[#F7F5F0] px-4 py-3 text-sm font-bold shadow-[3px_3px_0_#0B1020]">Back to Arena</button>
+            <button type="button" onClick={() => { setFinished(false); setStarted(true); setSelected(null); }} className="flex-1 rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-4 py-3 text-sm font-bold shadow-[3px_3px_0_#0B1020]">Retry Quiz</button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   if (started) {
     const question = questions[0];
-    const options = question?.options ?? ['A model memorizes every answer', 'A model learns patterns from examples', 'A model always knows facts', 'A model can replace all humans'];
+    const rawOptions = question?.options;
+    const options = Array.isArray(rawOptions)
+      ? rawOptions
+      : ['A model memorizes every answer', 'A model learns patterns from examples', 'A model always knows facts', 'A model can replace all humans'];
     return (
       <div className="mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
         <header className="flex items-center gap-4">
@@ -95,9 +126,10 @@ export default function PracticePage() {
               </div>
               <button
                 type="button"
+                onClick={() => setFinished(true)}
                 className="rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-4 py-2 text-sm font-bold shadow-[3px_3px_0_#0B1020]"
               >
-                Next
+                Finish Quiz
               </button>
             </section>
           ) : null}

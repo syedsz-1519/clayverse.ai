@@ -80,8 +80,8 @@ export default function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-slate-200">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="border-t-2 border-[#0B1020]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-[#414658] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© 2026 Clayverse AI. Built by students, for students.</p>
           <p className="inline-flex items-center gap-1.5">
             Made with <Heart className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" /> for

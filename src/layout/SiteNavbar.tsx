@@ -164,7 +164,7 @@ export default function SiteNavbar() {
 
             <Link
               to={authHref}
-              className="hidden h-10 items-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:inline-flex"
+              className="hidden h-10 items-center gap-2 rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-4 text-sm font-bold text-[#0B1020] shadow-[3px_3px_0_#0B1020] transition-transform active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#0B1020] sm:inline-flex"
             >
               {user ? (
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
@@ -177,7 +177,7 @@ export default function SiteNavbar() {
             <button
               type="button"
               onClick={() => setIsOpen((open) => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/90 text-slate-700 shadow-sm transition-colors hover:border-teal-300 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-md border-2 border-[#0B1020] bg-white text-[#0B1020] shadow-[2px_2px_0_#0B1020] lg:hidden"
               aria-label={isOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"

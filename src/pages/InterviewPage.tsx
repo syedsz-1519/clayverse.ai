@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BrainCircuit, Code2, FileText, MessagesSquare, ShieldCheck, Sparkles } from 'lucide-react';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -11,7 +12,63 @@ const MODES = [
 ];
 
 export default function InterviewPage() {
+  const [started, setStarted] = useState(false);
+  const [finished, setFinished] = useState(false);
   usePageTitle('Clay mock interviewer', 'Practise technical, coding, HR, and resume interviews with Clay — a patient AI coach.');
+
+  if (finished) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        <header className="flex items-center justify-between">
+          <Link to="/interview" onClick={() => setFinished(false)} className="rounded-md border-2 border-[#0B1020] bg-white px-3 py-2 text-sm font-bold shadow-[3px_3px_0_#0B1020]">Back</Link>
+          <span className="rounded-sm border border-[#0B1020] bg-[#BEFFDD] px-2 py-1 font-mono text-xs">Session score · 78%</span>
+        </header>
+        <section className="mt-6 grid gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-8 space-y-5">
+            <article className="rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020]">
+              <p className="font-mono text-xs text-[#414658]">// OVERALL FEEDBACK</p>
+              <h1 className="mt-2 text-[32px] font-bold">Strong structure. Sharpen the examples.</h1>
+              <p className="mt-2 text-sm leading-6 text-[#414658]">You explained the ML tradeoffs clearly, but the answers need more concrete metrics and a stronger STAR result.</p>
+            </article>
+            {[
+              ['Technical depth', 82], ['Communication', 74], ['Problem solving', 68], ['Confidence', 88],
+            ].map(([label, score]) => (
+              <div key={String(label)} className="rounded-lg border-2 border-[#0B1020] bg-white p-4 shadow-[3px_3px_0_#0B1020]">
+                <div className="flex items-center justify-between"><p className="font-bold">{label}</p><p className="font-mono text-sm">{score}%</p></div>
+                <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-[#0B1020] bg-[#EFECE4]"><div className="h-full bg-[#2EE6A6]" style={{ width: `${score}%` }} /></div>
+              </div>
+            ))}
+          </div>
+          <aside className="lg:col-span-4">
+            <div className="rounded-lg border-2 border-[#0B1020] bg-[#F3EEFF] p-5 shadow-[4px_4px_0_#0B1020]">
+              <ClayAvatar size={64} />
+              <h2 className="mt-4 text-xl font-bold">Clay's next move</h2>
+              <p className="mt-2 text-sm leading-6 text-[#414658]">Repeat one answer using Situation → Task → Action → Result, then add one number.</p>
+            </div>
+          </aside>
+        </section>
+      </div>
+    );
+  }
+
+  if (started) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-4xl flex-col gap-6 px-4 py-8">
+        <header className="flex items-center justify-between gap-3">
+          <button type="button" onClick={() => setStarted(false)} className="rounded-md border-2 border-[#0B1020] bg-white px-3 py-2 text-sm font-bold shadow-[3px_3px_0_#0B1020]">Exit</button>
+          <div className="flex-1"><div className="flex justify-between font-mono text-xs"><span>QUESTION 3 OF 5</span><span>02:18</span></div><div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-[#0B1020]"><div className="h-full w-[60%] bg-[#2EE6A6]" /></div></div>
+        </header>
+        <main className="flex flex-1 flex-col justify-center gap-5">
+          <section className="rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020] sm:p-8">
+            <div className="flex items-center gap-3"><ClayAvatar size={56} /><div><p className="font-mono text-xs text-[#414658]">CLAY · TECHNICAL</p><p className="font-bold">Question 3</p></div></div>
+            <h1 className="mt-5 text-2xl font-bold">Explain overfitting and how you would detect it.</h1>
+            <textarea placeholder="Structure your answer: definition, detection, mitigation..." className="mt-5 min-h-36 w-full rounded-md border-2 border-[#0B1020] bg-[#F7F5F0] p-4 text-sm outline-none" />
+          </section>
+          <button type="button" onClick={() => setFinished(true)} className="ml-auto rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-5 py-3 text-sm font-bold shadow-[3px_3px_0_#0B1020]">Submit answer</button>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -30,6 +87,7 @@ export default function InterviewPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
+              onClick={() => setStarted(true)}
               className="inline-flex items-center gap-2 rounded-md border-2 border-[#0B1020] bg-[#FF7A45] px-5 py-3 text-sm font-bold text-[#0B1020] shadow-[3px_3px_0_#0B1020] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#0B1020]"
             >
               Start interview
