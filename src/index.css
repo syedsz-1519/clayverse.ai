@@ -57,6 +57,23 @@
   100% { transform: translateY(-10px); opacity: 0; }
 }
 
+@keyframes clayBlobFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes sparkTwinkle {
+  0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.75; }
+  50% { transform: scale(1.18) rotate(12deg); opacity: 1; }
+}
+@keyframes waveArm {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-12deg); }
+}
+
+.clay-blob-float { animation: clayBlobFloat 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.spark-twinkle { animation: sparkTwinkle 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.arm-wave { animation: waveArm 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
 .clay-anim-idle,
 .clay-anim-blink,
 .clay-anim-jump,
@@ -91,7 +108,10 @@
   .clay-anim-wave,
   .clay-anim-talk,
   .clay-anim-oops,
-  .clay-anim-steam {
+  .clay-anim-steam,
+  .clay-blob-float,
+  .spark-twinkle,
+  .arm-wave {
     animation: none;
   }
 }

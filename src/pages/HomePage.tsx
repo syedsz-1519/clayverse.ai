@@ -24,6 +24,7 @@ import ClayLogo from '../components/ClayLogo';
 import ClayMotionMascot, { type ClayMascotAnimation } from '../components/ClayMotionMascot';
 import ClayStudyMascot from '../components/ClayStudyMascot';
 import ClayInterviewVideoCall from '../components/ClayInterviewVideoCall';
+import ClayGlassesBlob from '../components/ClayGlassesBlob';
 import { useLanguageMultilingual, SUPPORTED_LANGUAGES, type Language } from '../hooks/useLanguageMultilingual';
 import { LANGUAGE_LABELS } from '../lib/languages';
 import { listTracks } from '../lib/content/loader';
@@ -453,9 +454,7 @@ export default function HomePage() {
             <div className="relative grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
               <div><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#BEFFDD]">The Clayverse way</span><h3 className="mt-4 max-w-md text-2xl font-extrabold leading-tight sm:text-3xl">From “What is AI?” to “I get it.”</h3><p className="mt-3 max-w-md text-sm leading-6 text-white/70">The lesson is right here on the page — with pictures, motion, and a quick check when you’re ready. No video-link detour required.</p></div>
               <motion.button type="button" onClick={toggleNarration} aria-pressed={isSpeaking} aria-label={isSpeaking ? 'Stop Clay narration' : `Listen to ${selectedMascotName} explain this scene`} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} animate={{ y: [0, -7, 0], rotate: [0, 1, 0] }} transition={{ duration: 4, repeat: Infinity }} className="mx-auto block h-32 w-32 overflow-hidden rounded-[24px] border-2 border-white/20 bg-[#F7F5F0] shadow-[0_8px_24px_rgba(0,0,0,0.2)] outline-none focus-visible:ring-4 focus-visible:ring-[#BEFFDD]/70 sm:mx-0 sm:h-40 sm:w-40">
-                {selectedMascot === 'mood' ? <ClayMotionMascot animation={isSpeaking ? 'teaching' : 'idle'} size={160} className="h-full w-full" /> : null}
-                {selectedMascot === 'notebook' ? <ClayStudyMascot size={160} isSpeaking={isSpeaking} className="h-full w-full" /> : null}
-                {selectedMascot === 'network' ? <ClayLogo size={136} className="mx-auto" /> : null}
+                <ClayGlassesBlob size={160} />
               </motion.button>
             </div>
             <div className="relative mt-5">
