@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BrainCircuit, Code2, FileText, MessagesSquare, ShieldCheck, Sparkles } from 'lucide-react';
 import { usePageTitle } from '../hooks/usePageTitle';
 import ClayAvatar from '../components/ClayAvatar';
+import ClayInterviewVideoCall from '../components/ClayInterviewVideoCall';
+import { useLanguageMultilingual } from '../hooks/useLanguageMultilingual';
 
 const MODES = [
   { icon: BrainCircuit, title: 'Technical Q&A', description: 'Concept questions on ML theory, LLMs, RAG, and prompting.', soft: 'bg-[#F3EEFF]' },
@@ -14,6 +16,7 @@ const MODES = [
 export default function InterviewPage() {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
+  const { lang } = useLanguageMultilingual();
   usePageTitle('Clay mock interviewer', 'Practise technical, coding, HR, and resume interviews with Clay — a patient AI coach.');
 
   if (finished) {
@@ -58,7 +61,8 @@ export default function InterviewPage() {
           <button type="button" onClick={() => setStarted(false)} className="rounded-md border-2 border-[#0B1020] bg-white px-3 py-2 text-sm font-bold shadow-[3px_3px_0_#0B1020]">Exit</button>
           <div className="flex-1"><div className="flex justify-between font-mono text-xs"><span>QUESTION 3 OF 5</span><span>02:18</span></div><div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-[#0B1020]"><div className="h-full w-[60%] bg-[#2EE6A6]" /></div></div>
         </header>
-        <main className="flex flex-1 flex-col justify-center gap-5">
+        <ClayInterviewVideoCall lang={lang} autoStart />
+      <main className="flex flex-1 flex-col justify-center gap-5">
           <section className="rounded-lg border-2 border-[#0B1020] bg-white p-5 shadow-[4px_4px_0_#0B1020] sm:p-8">
             <div className="flex items-center gap-3"><ClayAvatar size={56} /><div><p className="font-mono text-xs text-[#414658]">CLAY · TECHNICAL</p><p className="font-bold">Question 3</p></div></div>
             <h1 className="mt-5 text-2xl font-bold">Explain overfitting and how you would detect it.</h1>

@@ -23,6 +23,7 @@ import {
 import ClayLogo from '../components/ClayLogo';
 import ClayMotionMascot, { type ClayMascotAnimation } from '../components/ClayMotionMascot';
 import ClayStudyMascot from '../components/ClayStudyMascot';
+import ClayInterviewVideoCall from '../components/ClayInterviewVideoCall';
 import { useLanguageMultilingual, SUPPORTED_LANGUAGES, type Language } from '../hooks/useLanguageMultilingual';
 import { LANGUAGE_LABELS } from '../lib/languages';
 import { listTracks } from '../lib/content/loader';
@@ -495,6 +496,12 @@ export default function HomePage() {
                   </article>
                 ))}
               </div>
+            </div>
+            <div className="relative mt-7">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#BEFFDD]">MOCK INTERVIEW CALL</p><h4 className="mt-1 text-lg font-extrabold">Clay asks, in its voice.</h4></div>
+              </div>
+              <ClayInterviewVideoCall />
             </div>
           </div>
         </div>
